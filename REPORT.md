@@ -34,7 +34,7 @@ they had never seen.
    and the weakest scan gets 1.7 to 2.7 times too much. Changing k does not fix this.
 4. **In the reconstructed images, any network correction removes most of the error.**
    Without scatter correction the activity is 16.5 % too high on average. With a network
-   correction the bias is between −1 % and −6 %, and the RMS difference from the ideal
+   correction the bias is between −1 % and −7 %, and the RMS difference from the ideal
    image falls from 17 % to 6–8 %. k = 7 gives the lowest RMS difference in both
    trainings (6.3 % and 6.7 %, against 7.5 % and 7.6 % for k = 1), a small gain compared
    with the scan-to-scan spread.
@@ -64,7 +64,7 @@ in the training setup: what the network is asked to predict, what it can see, an
 many different objects it learns from (Section 10 lists concrete fixes).
 
 Main figures: Figure 2 (error vs k), Figure 4 (the level problem), Figure 9 (images),
-Figure F and Figures 13–17 (why it happens).
+Figure 12 (training luck), Figure F and Figures 13–17 (why it happens).
 
 ---
 
@@ -231,6 +231,8 @@ far-away neighbours may be less related. So the question is:
 
 Five networks were trained, with **k = 1, 3, 5, 7 and 9**. Everything else was kept
 identical: the same data, the same training settings, the same random starting point.
+Later, all five were trained a second time from a different random starting point, to
+see how much of the result is luck (Section 6.8).
 
 ---
 
@@ -270,9 +272,10 @@ validation error was kept (Figure 1).
 ![Loss curves](results/fig01_loss_curves.png)
 
 *Figure 1. Training 1 of each network (the second trainings of Section 6.8 look alike).
-Left: training error. Right: validation error; the star marks the epoch kept for each k. Larger k gives a lower number here, but these numbers cannot be compared
-across k, because the error is measured in units that depend on k (Appendix A.4). Only
-the test scores in Section 6 compare k fairly.*
+Left: training error. Right: validation error; the star marks the epoch kept for each k.
+Larger k gives a lower number here, but these numbers cannot be compared across k,
+because the error is measured in units that depend on k (Appendix A.4). Only the test
+scores in Section 6 compare k fairly.*
 
 Two things are visible. First, the validation error jumps around from epoch to epoch,
 because the learning rate is never reduced. Second, all five networks spike at the same
@@ -342,14 +345,16 @@ offset, and rescaling would hide it.
 | | baseline | k = 1 | k = 3 | k = 5 | k = 7 | k = 9 |
 |---|---|---|---|---|---|---|
 | Shape error, mean ± SD over 10 scans | 28.9 ± 9.7 % | 20.8 ± 9.0 % | **18.6** ± 10.5 % | 20.4 ± 9.3 % | 19.1 ± 11.7 % | 18.8 ± 11.0 % |
+| *Shape error, average of two trainings (Section 6.8)* | | *20.6 %* | *20.0 %* | *20.2 %* | *19.7 %* | ***19.1 %*** |
 | Shape error, median | 26.8 % | 17.6 % | **15.8 %** | 18.0 % | 16.0 % | 16.5 % |
 | Change vs k = 1 (paired, mean) | | | −2.3 points | −0.4 | −1.7 | −2.0 |
 | Scans where it beats k = 1 | | | 7 of 10 | 5 of 10 | 9 of 10 | 8 of 10 |
 | Plane-total error, median | 19.5 % | 22.8 % | 27.3 % | 19.8 % | **18.6 %** | 21.6 % |
 | Scale c, mean (1 = right amount) | 0.84 | 0.92 | 0.80 | 0.92 | **1.01** | 0.87 |
 
-The noise floor (the shape error a perfect estimate would still show) is 3.3 %. Every
-network is far above it, so the scores measure real errors, not counting noise.
+All rows except the second are the first training of each network. The noise floor (the
+shape error a perfect estimate would still show) is 3.3 %. Every network is far above
+it, so the scores measure real errors, not counting noise.
 
 ![Error vs k](results/fig02_error_vs_k.png)
 
@@ -357,18 +362,16 @@ network is far above it, so the scores measure real errors, not counting noise.
 black is the mean ± SD. The dashed blue line is the noise floor. One scan (run_00043, the
 weakest) is off the scale; it is discussed in Section 6.3.*
 
-**How to read this.** In this first round, going from k = 1 to k = 3, 7 or 9 lowers the
-shape error by about 2 points, and most scans agree (grey lines mostly slope down from
-k = 1). A typical paired difference is about 2 points ± 3 points (SD), so with 10 scans
-the gain for k = 3 is about 2.6 standard errors from zero, for k = 9 about 2.1, and for
-k = 7 about 1.6 (though k = 7 wins on 9 of the 10 scans). k = 5 is barely better than
-k = 1, although nothing in the method treats k = 5 differently.
+**How to read this.** In the first training, going from k = 1 to k = 3, 7 or 9 lowers
+the shape error by about 2 points, and most scans agree (grey lines in Figure 2 mostly
+slope down from k = 1). k = 5 is barely better than k = 1, although nothing in the method
+treats k = 5 differently.
 
-**Careful: this table is one training per k.** Section 6.8 repeats every training with a
-different random seed, and the picture changes. k = 3's lead disappears (its second
-training is worse than k = 1), k = 7's shrinks, and only k = 9 stays clearly ahead. Averaged
-over both trainings, the error falls weakly but steadily with k: 20.6, 20.0, 20.2, 19.7
-and 19.1 %. Read the table above as one possible outcome of training, not as a ranking.
+**But one training is not enough.** When every network was trained a second time
+(Section 6.8), k = 3's lead disappeared and k = 7's shrank. The second row of the table
+is the fairer summary: averaged over both trainings, the error falls weakly but steadily
+with k, from 20.6 % to 19.1 %, and only k = 9 is clearly ahead of k = 1. The gain from a
+wider window is real but small: about 1.5 points out of 20.
 
 ### 6.2 Where in the data the errors are
 
@@ -497,21 +500,23 @@ mean ± SD; dots: individual scans).*
 | *Training 2:* bias, mean | | −3.7 % | −6.9 % | −3.6 % | −3.6 % | −4.1 % |
 | *Training 2:* RMS difference, mean | | 7.6 % | 8.2 % | 7.3 % | **6.7 %** | 6.9 % |
 
+The upper three rows are the first training, the last two the second.
+
 Without scatter correction, every image is too bright, by 6 % to 29 % depending on how
 much scatter the scan has. On average, any network correction cuts the error by more
 than half.
-Between networks the differences are small: k = 7 is best, with an RMS difference 1.3
-points lower than k = 1, but it wins on only 6 of the 10 scans. The upper rows are
-training 1. The second trainings (Section 6.8) give almost the same image numbers, with one
-exception. k = 7 again has the lowest RMS difference (6.7 %, better than k = 1 on 8 of 10
-scans), but its mean bias is −3.6 % instead of −1.1 %. Its near-zero bias in training 1
-was partly luck, the same luck that gave it the best level in Section 6.8.
+
+Between networks the differences are small. k = 7 has the lowest RMS difference in both
+trainings (6.3 % and 6.7 %), about 1 point lower than k = 1, and better than k = 1 on 6
+and 8 of the 10 scans. The two trainings agree closely on the images, with one
+exception: k = 7's mean bias is −1.1 % in the first training but −3.6 % in the second.
+Its near-zero bias in the first training was partly luck, the same luck that gave it the
+best level in Section 6.8.
 
 The sign of each network's image bias follows its level error from Section 6.3. Where a
 network predicts too much scatter, it subtracts too much, and the image comes out too
 dark. The weakest scan, run_00043, is 12 % to 21 % too dark with every network (both
-trainings), even
-though it is only 6 % too bright without any correction. **For that scan, no correction
+trainings), even though it is only 6 % too bright without any correction. **For that scan, no correction
 would have been better than the network correction.**
 
 *These image numbers come from the prototype's reconstruction code, which leaves out some
@@ -538,12 +543,12 @@ scans and scored exactly like the networks.
 | Image RMS difference | 16.8 % | 7.5 % | 8.1 % | 7.2 % | 6.3 % | 6.9 % | **3.6 %** |
 | Scans where SSS is better (shape / plane-total / image RMS) | | 9 / 9 / 8 | 8 / 8 / 10 | 9 / 8 / 8 | 8 / 8 / 9 | 8 / 8 / 8 | |
 
-(The network columns are the same numbers as in Sections 6.1 and 6.6; only the SSS
-column is new.)
+(The network columns are the first-training numbers from Sections 6.1 and 6.6; only
+the SSS column is new.)
 
 SSS has the lowest error on every measure. The only number where a network looks as good
-is the *mean* image bias of k = 7, and that is because too-bright and too-dark scans cancel
-in the average. Scan by scan, SSS's bias is always small: between −0.7 % and −4.7 %, while
+is the *mean* image bias of k = 7 in its first training, and that is because too-bright
+and too-dark scans cancel in the average (and partly luck, Section 6.6). Scan by scan, SSS's bias is always small: between −0.7 % and −4.7 %, while
 every network has at least one scan off by 13 % or more.
 
 Why SSS does so well here:
@@ -566,8 +571,8 @@ investigated.
 
 The networks still have one practical advantage: speed. A network makes one pass through
 the sinogram, while SSS here needs minutes per scan (network run time was not measured
-separately in this study). But on accuracy, this prototype's
-networks are not yet better than the physics method they are meant to replace or assist.
+separately in this study). But on accuracy, this prototype's networks are not yet better
+than the physics method they are meant to replace or assist.
 Section 10.1 suggests combining the two.
 
 ### 6.8 How solid is the ranking?
@@ -804,8 +809,7 @@ They fall on one straight line (correlation −0.95). Every **1 % too much scatt
 the image about 0.14 % too dark**. A simple estimate explains the size: scatter is
 about 17 % of the counts, so subtracting 1 % more scatter removes about 0.2 % of the
 counts that are left to form the image, and the image loses roughly that much
-(Appendix A.7). SSS sits near the centre of the plot, where
-both errors are small.
+(Appendix A.7). SSS sits near the centre of the plot, where both errors are small.
 
 So the image error is almost entirely the level error of Section 7.2. Fixing the level
 would fix most of the image bias. Improving the shape (the thing that a wider window
@@ -817,8 +821,8 @@ because this scan has more scatter than average and the network predicted too li
 
 ### 7.6 The weakest scan
 
-One test scan, run_00043, is an outlier in every figure: the networks give it 1.7 to 2.7
-times too much scatter, and its image comes out 12–20 % too dark. It is the weakest scan
+One test scan, run_00043, is an outlier in every figure: the networks give it 1.7 to 2.8
+times too much scatter (both trainings), and its image comes out 12–21 % too dark. It is the weakest scan
 (0.8 MBq, 31 million counts against a median of about 790 million), and a small object.
 The brightness floor in the normalisation affects planes holding only 7 % of its scatter,
 so that is not the main reason. Only 5 of the 50 training scans had fewer than 100 million
@@ -834,9 +838,10 @@ error falls from 20.6 % at k = 1 to 19.1 % at k = 9, about 1.5 points out of 20.
 k = 9 is ahead in both trainings and in every sinogram check. The smaller windows are
 within training luck of k = 1 on the sinogram, and the first-round result that k = 3 was
 as good as k = 9 did not repeat. In the images, k = 7 is slightly better than k = 9 (RMS
-difference 6.5 % against 6.9 %, both trainings averaged; k = 1: 7.6 %). Scatter changes slowly along the scanner, so each extra plane adds a
-little information about the same smooth scatter, and the gain grows slowly rather than
-jumping. Whether it keeps growing beyond k = 9 was not tested. In very oblique planes, a
+difference 6.5 % against 6.9 %, both trainings averaged; k = 1: 7.6 %).
+
+Scatter changes slowly along the scanner, so each extra plane adds a little information
+about the same smooth scatter, and the gain grows slowly rather than jumping. Whether it keeps growing beyond k = 9 was not tested. In very oblique planes, a
 large window is mostly filled with copies, which explains why large k does a little
 worse there.
 
@@ -862,8 +867,8 @@ Those are the places to look next.
 
 **What to recommend for the prototype.** Use k = 7 or 9. k = 9 is the only window ahead of
 k = 1 on the sinogram in both trainings, and k = 7 gives the best images in both
-trainings. Both are a safe choice, and they cost little extra: the network has the same size, and training took
-about 3 hours instead of 2. Put the real effort into the level problem rather than into
+trainings. Both are a safe choice, and they cost little extra: the network has the same
+size, and training took about 3 hours instead of 2. Put the real effort into the level problem rather than into
 the window.
 
 ---
@@ -918,9 +923,9 @@ real scanner, but they do not bias the comparison between k values**.
   so the comparison between them is fair, but the absolute bias values are not exact.
 - **The SSS check uses one implementation.** All 10 test scans, but only the prototype's
   own SSS implementation (single scatter only, coarse sampling), with a scale fitted
-  outside the object. A clinical SSS would differ in details. The networks are trained on total
-  scatter (Section 9.1), so SSS is being judged against a target that includes multiple
-  scatter it does not model.
+  outside the object. A clinical SSS would differ in details. The networks are trained on
+  total scatter (Section 9.1), so SSS is being judged against a target that includes
+  multiple scatter it does not model.
 - **Bugs and shortcuts found in the prototype and left in place**, because fixing them
   would have meant retraining:
   - the last radial bin of every prediction holds a false value (Appendix A.2);
@@ -1149,8 +1154,8 @@ detector, 15 ring samples and every 4th scatter point. Its overall scale was fit
 measured prompts in the sinogram tails (bins whose lines miss the object). On the 10
 test scans the resulting total scatter was 0.953 to 1.094 times the true total (within
 5 % on 8 scans). Run time was 2.6 to 4.4 minutes per scan, and 16.7 minutes for the first
-scan, which ran while the GPU was shared with other jobs.
-The SSS estimate was scored exactly like a network (sinogram and image).
+scan, which ran while the GPU was shared with other jobs. The SSS estimate was scored
+exactly like a network (sinogram and image).
 
 **Statistics.** All k are scored on the same 10 test scans, so differences are reported
 **paired** (k versus k = 1, scan by scan), with the number of scans where k wins. Every k
@@ -1198,8 +1203,8 @@ part follows a binomial distribution: S | P = n ~ Binomial(n, s/(s+t)). So
 
 The minimum-MSE answer to "how much of this measurement is scatter" is the local scatter
 fraction times the *measured* counts, noise included, which gives a fine-texture gain
-equal to the local scatter fraction. The measured gains (0.17–0.20 on average) match the scan
-scatter fractions (11–25 %). With an independent target S_B (thinning with p = ½), S_B is
+equal to the local scatter fraction. The measured gains (0.17–0.20 on average) match the
+scan scatter fractions (11–25 %). With an independent target S_B (thinning with p = ½), S_B is
 independent of the input P_A = T_A + S_A, so E[S_B | P_A] = E[s | P_A] / 2: the expected
 scatter, with no copied noise.
 
@@ -1208,7 +1213,8 @@ mean E[Y | X]. Suppose the input carries only a noisy cue z = f + e about a scan
 fraction f (variance σ_f² across scans, cue noise σ_e²). Then E[f | z] = f̄ + β (z − f̄),
 with β = σ_f² / (σ_f² + σ_e²) < 1. The predicted fraction moves only a share β of the true
 difference from the training mean f̄. The measured slopes (0.2–0.4) say the networks act as
-if the cue were 1.5 to 4 times noisier than the real spread of scatter fractions. With
+if the cue's noise variance were 1.5 to 4 times the real variance of scatter fractions
+(σ_e² / σ_f² = 1/β − 1). With
 only 50 training scans, the mapping from cue to level is itself poorly determined.
 
 **Batch normalisation with single-scan batches.** In training mode, BatchNorm normalises
