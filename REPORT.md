@@ -2,6 +2,8 @@
 
 *A window-size study on a PET scatter-correction prototype.*
 
+*A Traditional Chinese translation is in [`REPORT.zh-TW.md`](REPORT.zh-TW.md).*
+
 The model and training pipeline are Wei-Cheng's prototype (`pet-scatter-correction`).
 This comparison was run on that prototype in the lab, on simulated data. Every number
 below comes from a real run: `results/metrics.json` (sinogram scores),
