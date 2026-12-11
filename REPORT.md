@@ -831,9 +831,10 @@ the lesson is to test weak scans separately and to train on more of them.
 
 **Does a wider window help?** Slightly. Averaged over two trainings each, the shape
 error falls from 20.6 % at k = 1 to 19.1 % at k = 9, about 1.5 points out of 20. Only
-k = 9 is ahead in both trainings and in every check. The smaller windows are within
-training luck of k = 1, and the first-round result that k = 3 was as good as k = 9
-did not repeat. Scatter changes slowly along the scanner, so each extra plane adds a
+k = 9 is ahead in both trainings and in every sinogram check. The smaller windows are
+within training luck of k = 1 on the sinogram, and the first-round result that k = 3 was
+as good as k = 9 did not repeat. In the images, k = 7 is slightly better than k = 9 (RMS
+difference 6.5 % against 6.9 %, both trainings averaged; k = 1: 7.6 %). Scatter changes slowly along the scanner, so each extra plane adds a
 little information about the same smooth scatter, and the gain grows slowly rather than
 jumping. Whether it keeps growing beyond k = 9 was not tested. In very oblique planes, a
 large window is mostly filled with copies, which explains why large k does a little
