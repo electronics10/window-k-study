@@ -1,3 +1,17 @@
+# Window-k study
+
+**Does a scatter-predicting neural network do better when it sees more neighbouring
+sinogram slices?** A study on the `pet-scatter-correction` prototype, with simulated PET data.
+
+- **Download the report (PDF, English and 繁體中文, with all figures):**
+  [window-k-report.zip](https://github.com/electronics10/window-k-study/releases/latest/download/window-k-report.zip)
+- Read online: [REPORT.md](REPORT.md) (English) · [REPORT.zh-TW.md](REPORT.zh-TW.md) (繁體中文)
+- Rebuild the download package: `./make_release.sh`
+
+The rest of this README describes the prototype's `scatter_ml` package that the study uses.
+
+---
+
 # scatter_ml — 2.5D sinogram scatter prediction
 
 End-to-end: merged `(z̄, d)` representation → 2.5D U-Net → predicted scatter →

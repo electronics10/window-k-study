@@ -30,3 +30,7 @@ runs/*/*
 # per-plane prediction dumps (2 GB each, over GitHub's file limit)
 results/planes_*.npz
 
+# private notes, not for the public repo
+window-k-study-brief.md
+# release package built by make_release.sh (attached to GitHub releases instead)
+dist/
