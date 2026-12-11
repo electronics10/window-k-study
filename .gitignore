@@ -22,3 +22,11 @@ recon_img/
 *.psf
 MCGPU-PET.out
 real_data/out/
+cache_merged/
+# study outputs: keep split.json and training histories, not checkpoints
+runs/*/*
+!runs/*/history.json
+*.log
+# per-plane prediction dumps (2 GB each, over GitHub's file limit)
+results/planes_*.npz
+

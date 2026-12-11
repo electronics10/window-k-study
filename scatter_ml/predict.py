@@ -45,7 +45,7 @@ def load_model(ckpt_path, device=None):
 
 @torch.no_grad()
 def predict_scatter(run_dir, config, model, window_k=5, device=None, eps=1e-6,
-                    batch_planes=64):
+                    batch_planes=64, scale_floor=0.05):
     """Predict the scatter sinogram for one run.
 
     Returns ordered scatter (P, A, R) float32 in A.out_shape plane order, i.e.
@@ -72,7 +72,7 @@ def predict_scatter(run_dir, config, model, window_k=5, device=None, eps=1e-6,
         for j in range(len(seg)):
             js = np.clip(np.arange(j - h, j + h + 1), 0, len(seg) - 1)
             win = prompts_m[seg[js]]                     # (k, A, R)
-            scale = float(win.mean()) + eps
+            scale = max(float(win.mean()), scale_floor)   # same rule as dataset.py
             windows.append(win / scale)
             scales.append(scale)
             centers.append(seg[j])
@@ -110,7 +110,7 @@ def predict_scatter_from_ckpt(run_dir, ckpt_path, config=None):
 
 @torch.no_grad()
 def predict_scatter_from_prompts(prompts_ordered, config, model, window_k=5,
-                                 device=None, eps=1e-6, batch_planes=64):
+                                 device=None, eps=1e-6, batch_planes=64, scale_floor=0.05):
     """Predict scatter from a caller-supplied ordered-plane prompts sinogram.
 
     Parameters
@@ -143,7 +143,7 @@ def predict_scatter_from_prompts(prompts_ordered, config, model, window_k=5,
         for j in range(len(seg)):
             js = np.clip(np.arange(j - h, j + h + 1), 0, len(seg) - 1)
             win = prompts_m[seg[js]]                     # (k, A, R)
-            scale = float(win.mean()) + eps
+            scale = max(float(win.mean()), scale_floor)   # same rule as dataset.py
             windows.append(win / scale)
             scales.append(scale)
             centers.append(seg[j])
