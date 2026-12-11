@@ -20,14 +20,14 @@ they had never seen.
 
 1. **Every network beats a simple no-network estimate.** The error in the *shape* of the
    scatter drops from 29 % (baseline) to 19–21 % (networks).
-2. **More neighbours help slightly.** k = 7 and 9 are about 2 percentage points better
-   than k = 1 (about 19 % against 21 %), and they stay ahead in every check: scoring
-   against independent noise, taking the last instead of the best epoch, and comparing
-   with a second training of k = 1. Training the same network twice changed its score by
-   only about 0.5 points, so a 2-point gain is not luck of training. k = 3 is just as good
-   at its best epoch but loses its lead at the last one. k = 5 is no better than k = 1,
-   in both of its two trainings, for a reason this study did not find. Scans differ far
-   more from each other (± 10 points) than the k values do.
+2. **More neighbours help slightly, and only the widest window clearly.** Every network
+   was trained twice. Averaged over both trainings, the shape error falls from 20.6 %
+   (k = 1) to 19.1 % (k = 9), and k = 9 beats k = 1 in both trainings and in every check.
+   k = 7 is a little better than k = 1 on average, but not in every training. k = 3
+   looked best after the first training, but its second training was worse than k = 1:
+   that was luck. k = 5 is no better than k = 1. Training the same network twice moved
+   its score by 0.4 to 2.8 points, about as much as changing k. Scans differ far more
+   from each other (± 10 points) than the k values do.
 3. **The bigger problem is the *amount* of scatter, not its shape.** Every network
    predicts roughly the same scatter fraction, 13–24 %, whatever the scan really has
    (11–25 %). Scans with little scatter get too much, scans with a lot get too little,
@@ -57,12 +57,12 @@ That is the mathematically best answer to the question the training asked, and t
 against independent noise would remove it.
 
 **Take-home message.** The window size is a minor design choice for this network. A
-window of 7 to 9 planes is the most consistent choice. The real room for improvement is
+window of 9 planes is the most consistent choice, and 7 is close. The real room for improvement is
 in the training setup: what the network is asked to predict, what it can see, and how
 many different objects it learns from (Section 10 lists concrete fixes).
 
 Main figures: Figure 2 (error vs k), Figure 4 (the level problem), Figure 9 (images),
-Figure F and Figures 12–16 (why it happens).
+Figure F and Figures 13–17 (why it happens).
 
 ---
 
@@ -267,15 +267,16 @@ validation error was kept (Figure 1).
 
 ![Loss curves](results/fig01_loss_curves.png)
 
-*Figure 1. Left: training error. Right: validation error; the star marks the epoch kept
-for each k. Larger k gives a lower number here, but these numbers cannot be compared
+*Figure 1. Training 1 of each network (the second trainings of Section 6.8 look alike).
+Left: training error. Right: validation error; the star marks the epoch kept for each k. Larger k gives a lower number here, but these numbers cannot be compared
 across k, because the error is measured in units that depend on k (Appendix A.4). Only
 the test scores in Section 6 compare k fairly.*
 
 Two things are visible. First, the validation error jumps around from epoch to epoch,
 because the learning rate is never reduced. Second, all five networks spike at the same
 epoch (14). They all saw the training samples in the same order, so this is a property of
-the training run, not of k. Keeping the best epoch avoids the spikes.
+the training run, not of k. The second trainings (Section 6.8) used a different order, and
+they all spike together at a different epoch (13). Keeping the best epoch avoids the spikes.
 
 ### 5.3 How the predictions were scored
 
@@ -354,17 +355,18 @@ network is far above it, so the scores measure real errors, not counting noise.
 black is the mean ± SD. The dashed blue line is the noise floor. One scan (run_00043, the
 weakest) is off the scale; it is discussed in Section 6.3.*
 
-**How to read this.** Going from k = 1 to k = 3, 7 or 9 lowers the shape error by about
-2 points, and most scans agree (grey lines mostly slope down from k = 1). That is a real
-but small gain. A typical paired difference is about 2 points ± 3 points (SD), so with
-10 scans the gain for k = 3 is about 2.6 standard errors from zero, for k = 9 about 2.1,
-and for k = 7 about 1.6 (though k = 7 wins on 9 of the 10 scans). The odd one is k = 5, which is barely better than k = 1. Nothing in the method
-treats k = 5 differently. A second training of k = 1 and k = 5 with a different random
-seed (Section 6.8) shows that this is not luck of training.
+**How to read this.** In this first round, going from k = 1 to k = 3, 7 or 9 lowers the
+shape error by about 2 points, and most scans agree (grey lines mostly slope down from
+k = 1). A typical paired difference is about 2 points ± 3 points (SD), so with 10 scans
+the gain for k = 3 is about 2.6 standard errors from zero, for k = 9 about 2.1, and for
+k = 7 about 1.6 (though k = 7 wins on 9 of the 10 scans). k = 5 is barely better than
+k = 1, although nothing in the method treats k = 5 differently.
 
-**What the table does not show is a trend.** If more context helped steadily, the error
-would fall from k = 1 to k = 9. Instead, k = 3, 7 and 9 are tied within noise. The useful
-context seems to be the nearest neighbours; more beyond that adds nothing measurable.
+**Careful: this table is one training per k.** Section 6.8 repeats every training with a
+different random seed, and the picture changes. k = 3's lead disappears (its second
+training is worse than k = 1), k = 7's shrinks, and only k = 9 stays clearly ahead. Averaged
+over both trainings, the error falls weakly but steadily with k: 20.6, 20.0, 20.2, 19.7
+and 19.1 %. Read the table above as one possible outcome of training, not as a ranking.
 
 ### 6.2 Where in the data the errors are
 
@@ -562,39 +564,72 @@ Section 10.1 suggests combining the two.
 ### 6.8 How solid is the ranking?
 
 Training a network involves chance: random starting weights and a random order of
-training examples. To measure how much that alone moves the score, k = 1 and k = 5 were
-trained a second time with a different random seed (all other settings
-unchanged). The same table also shows the other checks.
+training examples. To measure how much that alone moves the score, **every network was
+trained a second time** with a different random seed, all other settings unchanged
+("training 2"). Both trainings were scored on the same 10 test scans.
 
-| Shape error, change vs k = 1 (scans where better) | k = 3 | k = 5 | k = 7 | k = 9 |
+![Two trainings](results/fig12_two_trainings.png)
+
+*Figure 12. Left: shape error of each training (circle: training 1, square: training 2)
+and their average (black line). Middle: change compared with k = 1 (the average of its
+two trainings); below zero is better. Error bars: ± 1 standard error over the 10 scans;
+labels: number of scans where k beats k = 1. Right: predicted ÷ true total scatter on
+every test scan, training 1 against training 2. Points on the dashed line mean both
+trainings made exactly the same level error.*
+
+| Shape error | k = 1 | k = 3 | k = 5 | k = 7 | k = 9 |
+|---|---|---|---|---|---|
+| Training 1 | 20.8 % | 18.6 % | 20.4 % | 19.1 % | 18.8 % |
+| Training 2 | 20.4 % | 21.4 % | 19.9 % | 20.3 % | 19.3 % |
+| Difference between the trainings | 0.4 | **2.8** | 0.5 | 1.2 | 0.5 |
+| Same scan, typical difference between trainings (median) | 0.7 | 1.8 | 0.6 | 2.0 | 1.2 |
+| Same scan, largest difference between trainings | 2.4 | **10.2** | 2.5 | 3.3 | 6.7 |
+
+| Change vs k = 1, in points (scans where better) | k = 3 | k = 5 | k = 7 | k = 9 |
 |---|---|---|---|---|
-| Main result (best epoch, same noise) | −2.3 (7/10) | −0.4 (5/10) | −1.7 (9/10) | −2.0 (8/10) |
-| Independent noise (Section 6.5) | −2.0 (7/10) | −0.8 (6/10) | −2.4 (9/10) | −3.2 (7/10) |
-| Last epoch (15) instead of best epoch | +0.6 (4/10) | −0.2 (8/10) | −1.8 (6/10) | −2.5 (10/10) |
-| Against the average of both k = 1 trainings | −2.1 (7/10) | −0.5 (4/10)* | −1.5 (8/10) | −1.8 (8/10) |
+| Training 1 vs training 1 of k = 1 (the main result, Section 6.1) | −2.3 (7/10) | −0.4 (5/10) | −1.7 (9/10) | −2.0 (8/10) |
+| Training 2 vs training 2 of k = 1 | +1.0 (5/10) | −0.5 (5/10) | −0.1 (5/10) | −1.1 (7/10) |
+| **Average of both trainings vs average of both k = 1** | −0.6 (7/10) | −0.4 (4/10) | −0.9 (8/10) | **−1.6 (8/10)** |
+| Independent noise (Section 6.5), training 1 | −2.0 (7/10) | −0.8 (6/10) | −2.4 (9/10) | −3.2 (7/10) |
+| Last epoch (15) instead of best epoch, training 1 | +0.6 (4/10) | −0.2 (8/10) | −1.8 (6/10) | −2.5 (10/10) |
 
-\* k = 5 here also uses the average of its two trainings.
+The last two rows exist for training 1 only.
 
-**Training luck is small.** The second training of k = 1 scored 20.4 % against 20.8 % for
-the first; for k = 5, 19.9 % against 20.4 %. On single scans the two trainings usually
-agree within 1 point. So the gain of about 2 points for k = 7 and 9 is several times
-larger than training luck, and it survives every check. The level problem of Section 6.3
-also repeats almost exactly: the second k = 1 network gets each scan's total wrong by
-nearly the same factor as the first (for example 2.78 against 2.68 on the weakest scan).
-It is a property of the method, not of one training.
+**Training luck is not always small.** For k = 1, 5 and 9 the two trainings agree
+within about half a point on average. For k = 7 they differ by 1.2 points, and for k = 3 by
+2.8 points, which is larger than any difference between window sizes. k = 3's second
+training lost 10 points on one scan (run_00138). So a single training can easily
+move a network by 1–3 points, and the first round of this study, with one training per
+k, partly measured luck.
 
-**k = 3 is less solid.** It is best in the main result but falls behind k = 1 when the
-last epoch is used instead of the best one. Its good score depends partly on which epoch
-was kept.
+**What survives.** Only **k = 9** is better than k = 1 in both trainings and in every
+check: about 1.6 points on average (8 of 10 scans), which is about 2 standard errors from
+zero. **k = 7** is better on average too (0.9 points, 8 of 10 scans), but its second
+training is barely different from k = 1, so its gain is not certain. **k = 3's** apparent
+lead came from a lucky training: its second training is *worse* than k = 1. **k = 5** is no
+better than k = 1 in either training. Averaged over both trainings, the shape error goes
+20.6, 20.0, 20.2, 19.7, 19.1 % for k = 1, 3, 5, 7, 9 (Figure 12, left), which looks like a
+weak, steady gain with k, much weaker than the first round suggested.
 
-**k = 5 really is no better than k = 1**, with both trainings. Nothing in the method
-explains this. It may be chance in a more subtle way (both k = 5 trainings share the
-same training scans and settings), or something specific to this window size that this
-study did not find.
+**Why the luck is so large here.** The epoch to keep is chosen by the lowest validation
+loss, and that loss jumps by up to a factor of 2 between epochs (Figure 1). The two
+trainings of k = 9 reached almost the same best validation loss (0.0439 and 0.0438), and
+so did those of k = 7 (0.0473 and 0.0478), yet their test scores differ. The validation
+loss is not a precise guide to the shape error, so picking the "best" epoch adds noise.
+A decaying learning rate (so that training settles) and a physical validation score
+(Section 10.3) would both reduce this.
 
-**The last epoch is worse for every k** (by 1–4 points), which confirms that 15 epochs
-with a constant learning rate do not settle (Figure 1). The ordering at the last epoch is
-k = 9 < 7 < 5 < 1 < 3.
+**The level problem is not luck.** In Figure 12 (right), almost every point sits on the
+dashed line: both trainings get each scan's total wrong by nearly the same factor
+(correlation 0.90 for k = 3, 0.99–1.00 for the others). On the weakest scan, the second
+trainings predict 2.8, 2.6, 2.5, 2.3 and 2.0 times too much scatter for k = 1, 3, 5, 7
+and 9 (the first: 2.7, 1.7, 2.5, 2.0 and 1.9). The level error is a property of the
+method, not of one training. Note also that k = 7's first training had the best average
+level (scale c = 1.01, Section 6.1); its second training has c = 0.89, like the others.
+That part of k = 7's advantage was luck as well.
+
+**The last epoch is worse for every k** (by 1–4 points, training 1), which confirms that
+15 epochs with a constant learning rate do not settle (Figure 1).
 
 ---
 
@@ -625,15 +660,15 @@ A photon has to travel through material before it can bounce. The thicker the ob
 the more material the photons cross, and the more of them scatter. So the scatter
 fraction should be set mainly by **how thick the object is**.
 
-Figure 12 checks this on all 70 scans. The horizontal axis is the mass of the
+Figure 13 checks this on all 70 scans. The horizontal axis is the mass of the
 object per centimetre of its length, which is a simple measure of how thick it is. The
 scatter fraction follows it closely: the **correlation is 0.91** (1 would be a perfect
 line). For comparison, the total mass alone gives 0.79, and the number of counts only
 0.43. A bright scan does not scatter more; a thick one does.
 
-![Scatter fraction and object thickness](results/fig12_scatter_fraction_physics.png)
+![Scatter fraction and object thickness](results/fig13_scatter_fraction_physics.png)
 
-*Figure 12. Scatter fraction against object thickness, for all 70 scans (grey: training
+*Figure 13. Scatter fraction against object thickness, for all 70 scans (grey: training
 and validation; black circles: the true value for the 10 test scans; pink: what the k = 7
 network predicts for them, with an arrow from truth to prediction).*
 
@@ -643,7 +678,7 @@ network could in principle learn "thick object, more scatter".
 
 ### 7.2 The networks guess close to the average
 
-The pink arrows in Figure 12 all point towards the dotted line, the **average scatter
+The pink arrows in Figure 13 all point towards the dotted line, the **average scatter
 fraction of the training scans (17.2 %)**. Test scans below it get too much scatter, scans
 above it get too little. The slopes in Figure 4 show how much of the real difference
 between scans the networks follow: **only 20–40 %**.
@@ -674,13 +709,13 @@ reasons, all built into the prototype's design:
 
 ### 7.3 Where the extra scatter goes
 
-Is the wrong amount spread everywhere, or in one place? Figure 13 splits each sinogram
+Is the wrong amount spread everywhere, or in one place? Figure 14 splits each sinogram
 into two parts: the bins whose lines **miss the object** (the "tails", where every count
 is scatter) and the bins whose lines **pass through it**.
 
-![Where the error is](results/fig13_where_the_error_is.png)
+![Where the error is](results/fig14_where_the_error_is.png)
 
-*Figure 13. Left and middle: predicted divided by true scatter, outside and inside the
+*Figure 14. Left and middle: predicted divided by true scatter, outside and inside the
 object, for each test scan (sorted by scatter fraction, given under each scan name).
 Right: the total before and after rescaling each prediction to match the measured tails.*
 
@@ -691,19 +726,19 @@ depending on k, leaving out the weakest scan). **Outside the object the networks
 off, by up to 40 %, but in no pattern**: that error has nothing to do with the scatter
 fraction (correlations between −0.3 and +0.3). The regression towards the average happens
 entirely inside the object, where the network has to separate scatter from the true
-counts. Figure 14 shows what that looks like in one plane: for a scan with little
+counts. Figure 15 shows what that looks like in one plane: for a scan with little
 scatter the prediction is too high (red) across the object; for scans with a lot it is
 too low (blue).
 
-![Prediction minus truth](results/fig14_prediction_follows_trues.png)
+![Prediction minus truth](results/fig15_prediction_follows_trues.png)
 
-*Figure 14. Prediction minus truth for the same plane in three test scans, and the
+*Figure 15. Prediction minus truth for the same plane in three test scans, and the
 inside-object ratio for all 10 scans. The error sits inside the object and changes sign
 at about the training average.*
 
 This also explains why the **"level fix" did not work**. SSS gets its level right by
 matching its estimate to the measured counts in the tails, and the same rescaling was
-tried on the networks (Figure 13, right). The rescaling factors came out between 0.94 and
+tried on the networks (Figure 14, right). The rescaling factors came out between 0.94 and
 1.13 (median 1.02), the totals barely moved, and on average the level error got slightly
 *worse* (for k = 7, from 21 % to 23 %; for k = 9, from 25 % to 30 %). The image bias did
 not improve either. The reason is the observation above: the error in the tails says
@@ -714,12 +749,12 @@ only 1–2 % of all scatter, so any fit to them is weak.
 
 ### 7.4 Why the predictions are grainy: the network copies the noise
 
-Figure 15 removes the smooth part of each image and keeps only the fine, pixel-to-pixel
+Figure 16 removes the smooth part of each image and keeps only the fine, pixel-to-pixel
 texture, which in counted data is almost all random noise.
 
-![Noise leak](results/fig15_noise_leak.png)
+![Noise leak](results/fig16_noise_leak.png)
 
-*Figure 15. Left three panels: fine texture of the input, of the k = 7 prediction, and of
+*Figure 16. Left three panels: fine texture of the input, of the k = 7 prediction, and of
 the true scatter, in a small patch. Right: how strongly the prediction's fine texture
 matches each of them.*
 
@@ -739,18 +774,18 @@ measurement. The network learned exactly that (Appendix A.7 has the maths).
 What we actually want is the *expected* scatter, without the noise. The fix is to train
 against an **independent** copy of the scatter (Section 6.5 and `split: True`), where
 copying the input's noise cannot help. Section 6.5 showed that the copying costs 1–3
-points of shape error. A wider window does not reduce it (Figure 15, right): with more
+points of shape error. A wider window does not reduce it (Figure 16, right): with more
 planes the network could average the noise away, but the training target rewards keeping
 it.
 
 ### 7.5 From the sinogram to the image
 
-Figure 16 (left) puts every network on every test scan on one plot: the error in the
+Figure 17 (left) puts every network on every test scan on one plot: the error in the
 predicted total scatter (horizontal) against the bias of the resulting image (vertical).
 
-![Level error to image bias](results/fig16_level_to_image.png)
+![Level error to image bias](results/fig17_level_to_image.png)
 
-*Figure 16. Left: image bias against the error in total scatter, for every network on
+*Figure 17. Left: image bias against the error in total scatter, for every network on
 every test scan, with SSS for comparison. Right: one line through the slice of Figure 9.*
 
 They fall on one straight line (correlation −0.95). Every **1 % too much scatter makes
@@ -782,15 +817,15 @@ the lesson is to test weak scans separately and to train on more of them.
 
 ## 8. Discussion
 
-**Does a wider window help?** Slightly. Going from 1 plane to 7 or 9 lowers the shape
-error by about 2 points out of 20, consistently across scans, scoring methods and
-trainings. k = 3 can do as well but less reliably, and k = 5 does not. With 10 test
-scans, no difference between 7 and 9 can be measured, and there is no sign that the gain
-keeps growing with k. Scatter
-changes slowly along the scanner, so the nearest neighbours carry most of the useful
-extra information, and more distant planes add little. In very oblique planes, a large
-window is mostly filled with copies, which explains why large k does a little worse
-there.
+**Does a wider window help?** Slightly. Averaged over two trainings each, the shape
+error falls from 20.6 % at k = 1 to 19.1 % at k = 9, about 1.5 points out of 20. Only
+k = 9 is ahead in both trainings and in every check. The smaller windows are within
+training luck of k = 1, and the first-round result that k = 3 was as good as k = 9
+did not repeat. Scatter changes slowly along the scanner, so each extra plane adds a
+little information about the same smooth scatter, and the gain grows slowly rather than
+jumping. Whether it keeps growing beyond k = 9 was not tested. In very oblique planes, a
+large window is mostly filled with copies, which explains why large k does a little
+worse there.
 
 **Why is the gain so small?** The network already sees a whole plane of 160 × 192 bins,
 and scatter is smooth inside it. Within one plane there is already a lot of information
@@ -812,8 +847,8 @@ the level and the copied noise, come from the training setup: what the network i
 to predict, what it is allowed to see, and how many different objects it learns from.
 Those are the places to look next.
 
-**What to recommend for the prototype.** Use k = 7 or 9. They are the most consistent
-choice, and they cost little extra: the network has the same size, and training took
+**What to recommend for the prototype.** Use k = 9 (k = 7 is a close second). It is the
+most consistent choice, and they cost little extra: the network has the same size, and training took
 about 3 hours instead of 2. Put the real effort into the level problem rather than into
 the window.
 
@@ -847,10 +882,11 @@ real scanner, but they do not bias the comparison between k values**.
 
 ### 9.2 Limits of this study
 
-- **Ten test scans, few trainings per k.** Differences of 1–2 points between k are at the
-  edge of what 10 scans can resolve. Only k = 1 and k = 5 were trained a second time
-  (Section 6.8); for k = 3, 7 and 9 the training-to-training spread is assumed to be
-  similar.
+- **Ten test scans, two trainings per k.** Differences of 1–2 points between k are at
+  the edge of what 10 scans can resolve, and two trainings of the same network differed
+  by 0.4 to 2.8 points (Section 6.8). With two trainings per k, the spread itself is only
+  roughly known; three to five would pin it down. The image results (Section 6.6) and
+  the extra checks (independent noise, last epoch, level fix) use training 1 only.
 - **Short training, no learning-rate schedule.** 15 epochs with a constant learning rate.
   The validation error was still jumping from epoch to epoch (Figure 1). Longer training
   with a decaying learning rate could change the numbers, though it would likely affect
@@ -914,8 +950,12 @@ estimates scatter this way. The lessons are grouped by how much they matter here
 ### 10.3 Training
 
 - **Use a learning-rate schedule and train longer.** With a constant rate, the validation
-  error jumped by up to a factor of 2 between epochs (Figure 1), and k = 3's good score
-  depended on which epoch was kept (Section 6.8).
+  error jumped by up to a factor of 2 between epochs (Figure 1), and two trainings of the
+  same network differed by up to 2.8 points on average and 10 points on one scan
+  (Section 6.8). That is as large as the effect being measured.
+- **Train each design at least twice.** With one training per k, this study first
+  ranked k = 3 best; with two, k = 3 is no better than k = 1. Compare designs on the
+  average of several trainings, or report the training-to-training spread with each.
 - **Validate with a physical score, not the training loss.** The loss is measured in
   normalised units that change with the setup, so it cannot compare k values or other
   design choices. Use, for example, the aggregated shape error and the total-scatter
@@ -928,7 +968,7 @@ The scoring used here is worth keeping:
 - never score bin by bin (most bins hold 0 or 1 count); add up blocks first and report
   the noise floor next to every error;
 - score the **level separately from the shape** (the total ratio per scan, and a plot like
-  Figure 12), because a shape score that rescales first hides the largest error;
+  Figure 13), because a shape score that rescales first hides the largest error;
 - compare designs **scan by scan** (paired), and train each design at least twice;
 - check against an **independent half** of the counts, to expose noise copying;
 - judge **images without rescaling**, and look at weak scans separately.
@@ -941,7 +981,7 @@ The scoring used here is worth keeping:
 2. How much does `split: True` remove the grainy texture, and what does it cost in shape
    error?
 3. Does an attenuation-sinogram input channel let the network follow the scatter fraction
-   (slope close to 1 in Figure 12)?
+   (slope close to 1 in Figure 13)?
 4. Is a full 3D network or a longer training any better, once the above are fixed?
 5. How does the result carry over to larger phantoms and to a real scanner (Section 9.1)?
 
@@ -1032,7 +1072,7 @@ Two consequences:
 | Batch | 16 planes, all from the same scan (BatchNorm statistics are per scan) |
 | Epochs | 15 (one epoch = all 142,500 training planes) |
 | Checkpoint kept | the epoch with the lowest validation loss |
-| Seed | 0 for weight initialisation and sample order, identical for every k |
+| Seed | 0 (training 1) and 1 (training 2) for weight initialisation and sample order, the same for every k |
 | Hardware | one NVIDIA TITAN RTX; about 10 minutes per epoch |
 
 The validation loss is in scaled units, and the scale depends on k (it is the mean of a
@@ -1098,9 +1138,10 @@ scan, which ran while the GPU was shared with other jobs.
 The SSS estimate was scored exactly like a network (sinogram and image).
 
 **Statistics.** All k are scored on the same 10 test scans, so differences are reported
-**paired** (k versus k = 1, scan by scan), with the number of scans where k wins. With one
-training seed per k, a difference smaller than the seed-to-seed spread (k = 1 and k = 5
-trained twice) counts as no measurable difference.
+**paired** (k versus k = 1, scan by scan), with the number of scans where k wins. Every k
+was trained twice (seeds 0 and 1). The standard error of a paired mean is the SD of the
+10 paired differences divided by √10. A gain counts as solid only if it appears in both
+trainings and is larger than the difference between the two trainings of the same k.
 
 ### A.6 Changes from the prototype's defaults
 

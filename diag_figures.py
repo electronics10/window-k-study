@@ -59,7 +59,7 @@ def fig_sf_physics(D, M):
     ax.set_title("Thicker objects scatter more. The network pulls every\ntest scan towards the training average", fontsize=10)
     ax.legend(fontsize=7.5, loc="upper left")
     fig.tight_layout()
-    fig.savefig(RES / "fig12_scatter_fraction_physics.png")
+    fig.savefig(RES / "fig13_scatter_fraction_physics.png")
     plt.close(fig)
     SUMMARY["sf_vs_mass_per_cm"] = {"corr": float(r), "slope_pct_per_gpcm": float(fit[0]),
                                     "train_sf_mean": float(sf[tr].mean()), "train_sf_sd": float(sf[tr].std(ddof=1)),
@@ -109,7 +109,7 @@ def fig_where(M, Z, D):
     else:
         ax.set_visible(False)
     fig.tight_layout()
-    fig.savefig(RES / "fig13_where_the_error_is.png")
+    fig.savefig(RES / "fig14_where_the_error_is.png")
     plt.close(fig)
     SUMMARY["tail_vs_object_ratio"] = {k: {"median": float(np.median(v)), "min": float(np.min(v)),
                                            "max": float(np.max(v))} for k, v in out.items()}
@@ -171,7 +171,7 @@ def fig_follow(M, Z, D):
     fig.suptitle("Prediction minus truth for one plane (d = 0), blurred.  Red = too much, blue = too little;"
                  " black line = outline of the object's true counts.", fontsize=10)
     fig.subplots_adjust(left=0.05, right=0.98, wspace=0.25, top=0.80, bottom=0.14)
-    fig.savefig(RES / "fig14_prediction_follows_trues.png")
+    fig.savefig(RES / "fig15_prediction_follows_trues.png")
     plt.close(fig)
     SUMMARY["regression_object_blocks"] = R
 
@@ -216,7 +216,7 @@ def fig_noise():
     ax.legend(fontsize=7.5, loc="lower right")
     fig.suptitle("A zoomed patch (40 angles x 50 radial bins) of the plane in Figure 5, after removing the smooth part", fontsize=10)
     fig.tight_layout()
-    fig.savefig(RES / "fig15_noise_leak.png")
+    fig.savefig(RES / "fig16_noise_leak.png")
     plt.close(fig)
     SUMMARY["noise"] = {f"k{k}": {key: float(np.mean([noise[r][f"k{k}"][key] for r in runs]))
                                   for key in noise[runs[0]][f"k{k}"]} for k in KS}
@@ -265,7 +265,7 @@ def fig_image_link(M):
     ax.set_title(f"{r}: one line through the slice of Figure 9", fontsize=10)
     ax.legend(fontsize=7.5)
     fig.tight_layout()
-    fig.savefig(RES / "fig16_level_to_image.png")
+    fig.savefig(RES / "fig17_level_to_image.png")
     plt.close(fig)
 
 
