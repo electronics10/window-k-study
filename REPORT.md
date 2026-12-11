@@ -35,8 +35,9 @@ they had never seen.
 4. **In the reconstructed images, any network correction removes most of the error.**
    Without scatter correction the activity is 16.5 % too high on average. With a network
    correction the bias is between −1 % and −6 %, and the RMS difference from the ideal
-   image falls from 17 % to 6–8 %. k = 7 gives the best image numbers (bias −1.1 %,
-   RMS 6.3 %), but again within the scan-to-scan spread.
+   image falls from 17 % to 6–8 %. k = 7 gives the lowest RMS difference in both
+   trainings (6.3 % and 6.7 %, against 7.5 % and 7.6 % for k = 1), a small gain compared
+   with the scan-to-scan spread.
 5. **Side check against the standard physics method (single scatter simulation, SSS), on
    all 10 test scans:** SSS beat every network on every measure, on 8 or 9 of the 10
    scans. Its shape error was 12 % (networks 19–21 %) and its image RMS difference 3.6 %
@@ -57,7 +58,8 @@ That is the mathematically best answer to the question the training asked, and t
 against independent noise would remove it.
 
 **Take-home message.** The window size is a minor design choice for this network. A
-window of 9 planes is the most consistent choice, and 7 is close. The real room for improvement is
+window of 7 to 9 planes is the best choice: 9 gives the most consistent sinogram
+estimate, 7 the best images, in both trainings. The real room for improvement is
 in the training setup: what the network is asked to predict, what it can see, and how
 many different objects it learns from (Section 10 lists concrete fixes).
 
@@ -492,16 +494,23 @@ mean ± SD; dots: individual scans).*
 | Bias, mean ± SD | +16.5 ± 7.4 % | −3.5 ± 7.4 % | −5.8 ± 3.9 % | −3.2 ± 7.1 % | **−1.1** ± 5.8 % | −4.0 ± 4.9 % |
 | Size of bias, mean | 16.5 % | 5.9 % | 6.0 % | 5.4 % | **4.2 %** | 5.0 % |
 | RMS difference, mean ± SD | 16.8 ± 7.8 % | 7.5 ± 2.9 % | 8.1 ± 1.8 % | 7.2 ± 2.7 % | **6.3** ± 2.1 % | 6.9 ± 2.1 % |
+| *Training 2:* bias, mean | | −3.7 % | −6.9 % | −3.6 % | −3.6 % | −4.1 % |
+| *Training 2:* RMS difference, mean | | 7.6 % | 8.2 % | 7.3 % | **6.7 %** | 6.9 % |
 
 Without scatter correction, every image is too bright, by 6 % to 29 % depending on how
 much scatter the scan has. On average, any network correction cuts the error by more
 than half.
 Between networks the differences are small: k = 7 is best, with an RMS difference 1.3
-points lower than k = 1, but it wins on only 6 of the 10 scans.
+points lower than k = 1, but it wins on only 6 of the 10 scans. The upper rows are
+training 1. The second trainings (Section 6.8) give almost the same image numbers, with one
+exception. k = 7 again has the lowest RMS difference (6.7 %, better than k = 1 on 8 of 10
+scans), but its mean bias is −3.6 % instead of −1.1 %. Its near-zero bias in training 1
+was partly luck, the same luck that gave it the best level in Section 6.8.
 
 The sign of each network's image bias follows its level error from Section 6.3. Where a
 network predicts too much scatter, it subtracts too much, and the image comes out too
-dark. The weakest scan, run_00043, is 12 % to 20 % too dark with every network, even
+dark. The weakest scan, run_00043, is 12 % to 21 % too dark with every network (both
+trainings), even
 though it is only 6 % too bright without any correction. **For that scan, no correction
 would have been better than the network correction.**
 
@@ -592,8 +601,11 @@ trainings made exactly the same level error.*
 | **Average of both trainings vs average of both k = 1** | −0.6 (7/10) | −0.4 (4/10) | −0.9 (8/10) | **−1.6 (8/10)** |
 | Independent noise (Section 6.5), training 1 | −2.0 (7/10) | −0.8 (6/10) | −2.4 (9/10) | −3.2 (7/10) |
 | Last epoch (15) instead of best epoch, training 1 | +0.6 (4/10) | −0.2 (8/10) | −1.8 (6/10) | −2.5 (10/10) |
+| *Image RMS difference, average of both trainings vs k = 1* | +0.6 (3/10) | −0.3 (7/10) | **−1.1 (8/10)** | −0.7 (7/10) |
 
-The last two rows exist for training 1 only.
+The independent-noise and last-epoch rows exist for training 1 only. The last row is
+the image (Section 6.6), not the sinogram shape. There, k = 7 is slightly ahead of k = 9,
+the reverse of the sinogram order. Both are better than k = 1 in both trainings.
 
 **Training luck is not always small.** For k = 1, 5 and 9 the two trainings agree
 within about half a point on average. For k = 7 they differ by 1.2 points, and for k = 3 by
@@ -847,8 +859,9 @@ the level and the copied noise, come from the training setup: what the network i
 to predict, what it is allowed to see, and how many different objects it learns from.
 Those are the places to look next.
 
-**What to recommend for the prototype.** Use k = 9 (k = 7 is a close second). It is the
-most consistent choice, and they cost little extra: the network has the same size, and training took
+**What to recommend for the prototype.** Use k = 7 or 9. k = 9 is the only window ahead of
+k = 1 on the sinogram in both trainings, and k = 7 gives the best images in both
+trainings. Both are a safe choice, and they cost little extra: the network has the same size, and training took
 about 3 hours instead of 2. Put the real effort into the level problem rather than into
 the window.
 
@@ -885,8 +898,9 @@ real scanner, but they do not bias the comparison between k values**.
 - **Ten test scans, two trainings per k.** Differences of 1–2 points between k are at
   the edge of what 10 scans can resolve, and two trainings of the same network differed
   by 0.4 to 2.8 points (Section 6.8). With two trainings per k, the spread itself is only
-  roughly known; three to five would pin it down. The image results (Section 6.6) and
-  the extra checks (independent noise, last epoch, level fix) use training 1 only.
+  roughly known; three to five would pin it down. The extra checks (independent noise,
+  last epoch, level fix, the noise and tail diagnostics of Section 7) use training 1
+  only.
 - **Short training, no learning-rate schedule.** 15 epochs with a constant learning rate.
   The validation error was still jumping from epoch to epoch (Figure 1). Longer training
   with a decaying learning rate could change the numbers, though it would likely affect
