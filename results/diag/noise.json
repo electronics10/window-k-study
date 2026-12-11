@@ -1,0 +1,372 @@
+{
+  "run_01691": {
+    "k1": {
+      "corr_hp_prompts": 0.78712397813797,
+      "corr_hp_scatter": 0.52550208568573,
+      "corr_hp_trues": 0.6166701912879944,
+      "gain_hp_prompts": 0.17072050273418427,
+      "hp_power_ratio": 0.2319720834493637
+    },
+    "k3": {
+      "corr_hp_prompts": 0.8347419500350952,
+      "corr_hp_scatter": 0.5279451012611389,
+      "corr_hp_trues": 0.6687815189361572,
+      "gain_hp_prompts": 0.19857157766819,
+      "hp_power_ratio": 0.2790489196777344
+    },
+    "k5": {
+      "corr_hp_prompts": 0.8070356845855713,
+      "corr_hp_scatter": 0.5284687280654907,
+      "corr_hp_trues": 0.6374794840812683,
+      "gain_hp_prompts": 0.1813431978225708,
+      "hp_power_ratio": 0.24898189306259155
+    },
+    "k7": {
+      "corr_hp_prompts": 0.7897008657455444,
+      "corr_hp_scatter": 0.524870753288269,
+      "corr_hp_trues": 0.6198753714561462,
+      "gain_hp_prompts": 0.1593988835811615,
+      "hp_power_ratio": 0.20090743899345398
+    },
+    "k9": {
+      "corr_hp_prompts": 0.8289958238601685,
+      "corr_hp_scatter": 0.529853880405426,
+      "corr_hp_trues": 0.6613814830780029,
+      "gain_hp_prompts": 0.19200801849365234,
+      "hp_power_ratio": 0.26453596353530884
+    }
+  },
+  "run_02380": {
+    "k1": {
+      "corr_hp_prompts": 0.7905988097190857,
+      "corr_hp_scatter": 0.5097809433937073,
+      "corr_hp_trues": 0.630842387676239,
+      "gain_hp_prompts": 0.16609925031661987,
+      "hp_power_ratio": 0.2298343926668167
+    },
+    "k3": {
+      "corr_hp_prompts": 0.8362327814102173,
+      "corr_hp_scatter": 0.5168894529342651,
+      "corr_hp_trues": 0.6781322360038757,
+      "gain_hp_prompts": 0.18613092601299286,
+      "hp_power_ratio": 0.2579732835292816
+    },
+    "k5": {
+      "corr_hp_prompts": 0.8013744950294495,
+      "corr_hp_scatter": 0.5143123269081116,
+      "corr_hp_trues": 0.640618622303009,
+      "gain_hp_prompts": 0.1750093251466751,
+      "hp_power_ratio": 0.24833808839321136
+    },
+    "k7": {
+      "corr_hp_prompts": 0.7941958904266357,
+      "corr_hp_scatter": 0.516486406326294,
+      "corr_hp_trues": 0.6315748691558838,
+      "gain_hp_prompts": 0.15582537651062012,
+      "hp_power_ratio": 0.2004532516002655
+    },
+    "k9": {
+      "corr_hp_prompts": 0.811983585357666,
+      "corr_hp_scatter": 0.5165296196937561,
+      "corr_hp_trues": 0.6513374447822571,
+      "gain_hp_prompts": 0.16978463530540466,
+      "hp_power_ratio": 0.22766396403312683
+    }
+  },
+  "run_01259": {
+    "k1": {
+      "corr_hp_prompts": 0.797029435634613,
+      "corr_hp_scatter": 0.435110479593277,
+      "corr_hp_trues": 0.6930378675460815,
+      "gain_hp_prompts": 0.13909590244293213,
+      "hp_power_ratio": 0.28603529930114746
+    },
+    "k3": {
+      "corr_hp_prompts": 0.7787765264511108,
+      "corr_hp_scatter": 0.4281395971775055,
+      "corr_hp_trues": 0.6761330962181091,
+      "gain_hp_prompts": 0.13638894259929657,
+      "hp_power_ratio": 0.28805288672447205
+    },
+    "k5": {
+      "corr_hp_prompts": 0.8056967854499817,
+      "corr_hp_scatter": 0.4362976551055908,
+      "corr_hp_trues": 0.7017980813980103,
+      "gain_hp_prompts": 0.13619963824748993,
+      "hp_power_ratio": 0.2683788239955902
+    },
+    "k7": {
+      "corr_hp_prompts": 0.7399811744689941,
+      "corr_hp_scatter": 0.43857279419898987,
+      "corr_hp_trues": 0.6314857602119446,
+      "gain_hp_prompts": 0.1110360398888588,
+      "hp_power_ratio": 0.21145904064178467
+    },
+    "k9": {
+      "corr_hp_prompts": 0.8115130066871643,
+      "corr_hp_scatter": 0.43193042278289795,
+      "corr_hp_trues": 0.7094593644142151,
+      "gain_hp_prompts": 0.14029471576213837,
+      "hp_power_ratio": 0.28069281578063965
+    }
+  },
+  "run_03149": {
+    "k1": {
+      "corr_hp_prompts": 0.812267005443573,
+      "corr_hp_scatter": 0.4369924068450928,
+      "corr_hp_trues": 0.6993466019630432,
+      "gain_hp_prompts": 0.1610257625579834,
+      "hp_power_ratio": 0.274223655462265
+    },
+    "k3": {
+      "corr_hp_prompts": 0.8518917560577393,
+      "corr_hp_scatter": 0.44651925563812256,
+      "corr_hp_trues": 0.7382887601852417,
+      "gain_hp_prompts": 0.17613689601421356,
+      "hp_power_ratio": 0.29829341173171997
+    },
+    "k5": {
+      "corr_hp_prompts": 0.8139408230781555,
+      "corr_hp_scatter": 0.4330001771450043,
+      "corr_hp_trues": 0.702790379524231,
+      "gain_hp_prompts": 0.1682906597852707,
+      "hp_power_ratio": 0.2982950806617737
+    },
+    "k7": {
+      "corr_hp_prompts": 0.8092621564865112,
+      "corr_hp_scatter": 0.44610658288002014,
+      "corr_hp_trues": 0.6923673152923584,
+      "gain_hp_prompts": 0.1494102030992508,
+      "hp_power_ratio": 0.23784492909908295
+    },
+    "k9": {
+      "corr_hp_prompts": 0.8574312925338745,
+      "corr_hp_scatter": 0.44865575432777405,
+      "corr_hp_trues": 0.7434034943580627,
+      "gain_hp_prompts": 0.1642446666955948,
+      "hp_power_ratio": 0.2560328543186188
+    }
+  },
+  "run_01290": {
+    "k1": {
+      "corr_hp_prompts": 0.8223515748977661,
+      "corr_hp_scatter": 0.5230416059494019,
+      "corr_hp_trues": 0.6516135334968567,
+      "gain_hp_prompts": 0.17553305625915527,
+      "hp_power_ratio": 0.2008860558271408
+    },
+    "k3": {
+      "corr_hp_prompts": 0.8642053604125977,
+      "corr_hp_scatter": 0.528164803981781,
+      "corr_hp_trues": 0.6964147090911865,
+      "gain_hp_prompts": 0.2035679966211319,
+      "hp_power_ratio": 0.24464260041713715
+    },
+    "k5": {
+      "corr_hp_prompts": 0.8355438113212585,
+      "corr_hp_scatter": 0.5279489755630493,
+      "corr_hp_trues": 0.6639522314071655,
+      "gain_hp_prompts": 0.18167969584465027,
+      "hp_power_ratio": 0.20845933258533478
+    },
+    "k7": {
+      "corr_hp_prompts": 0.8308804035186768,
+      "corr_hp_scatter": 0.5276964902877808,
+      "corr_hp_trues": 0.6587882041931152,
+      "gain_hp_prompts": 0.1707855761051178,
+      "hp_power_ratio": 0.18628263473510742
+    },
+    "k9": {
+      "corr_hp_prompts": 0.8035768270492554,
+      "corr_hp_scatter": 0.5222209692001343,
+      "corr_hp_trues": 0.6307166814804077,
+      "gain_hp_prompts": 0.15827928483486176,
+      "hp_power_ratio": 0.1710568219423294
+    }
+  },
+  "run_00138": {
+    "k1": {
+      "corr_hp_prompts": 0.7426053285598755,
+      "corr_hp_scatter": 0.5911189913749695,
+      "corr_hp_trues": 0.5625200271606445,
+      "gain_hp_prompts": 0.18888545036315918,
+      "hp_power_ratio": 0.4686968922615051
+    },
+    "k3": {
+      "corr_hp_prompts": 0.7246254682540894,
+      "corr_hp_scatter": 0.591135561466217,
+      "corr_hp_trues": 0.5431744456291199,
+      "gain_hp_prompts": 0.18509118258953094,
+      "hp_power_ratio": 0.47266727685928345
+    },
+    "k5": {
+      "corr_hp_prompts": 0.7224621772766113,
+      "corr_hp_scatter": 0.5976293683052063,
+      "corr_hp_trues": 0.538252592086792,
+      "gain_hp_prompts": 0.18166671693325043,
+      "hp_power_ratio": 0.45806989073753357
+    },
+    "k7": {
+      "corr_hp_prompts": 0.6794102787971497,
+      "corr_hp_scatter": 0.5968959927558899,
+      "corr_hp_trues": 0.4922392964363098,
+      "gain_hp_prompts": 0.15884940326213837,
+      "hp_power_ratio": 0.3960209786891937
+    },
+    "k9": {
+      "corr_hp_prompts": 0.645979106426239,
+      "corr_hp_scatter": 0.6047108769416809,
+      "corr_hp_trues": 0.4531581699848175,
+      "gain_hp_prompts": 0.14647014439105988,
+      "hp_power_ratio": 0.3724537789821625
+    }
+  },
+  "run_02432": {
+    "k1": {
+      "corr_hp_prompts": 0.7639840245246887,
+      "corr_hp_scatter": 0.570654034614563,
+      "corr_hp_trues": 0.580772340297699,
+      "gain_hp_prompts": 0.2074246108531952,
+      "hp_power_ratio": 0.43186405301094055
+    },
+    "k3": {
+      "corr_hp_prompts": 0.6990482211112976,
+      "corr_hp_scatter": 0.5722270011901855,
+      "corr_hp_trues": 0.508661687374115,
+      "gain_hp_prompts": 0.1803712248802185,
+      "hp_power_ratio": 0.39004552364349365
+    },
+    "k5": {
+      "corr_hp_prompts": 0.7191657423973083,
+      "corr_hp_scatter": 0.5649111270904541,
+      "corr_hp_trues": 0.5341039299964905,
+      "gain_hp_prompts": 0.20046690106391907,
+      "hp_power_ratio": 0.45522114634513855
+    },
+    "k7": {
+      "corr_hp_prompts": 0.6675088405609131,
+      "corr_hp_scatter": 0.575791597366333,
+      "corr_hp_trues": 0.4723654091358185,
+      "gain_hp_prompts": 0.15425489842891693,
+      "hp_power_ratio": 0.3128663897514343
+    },
+    "k9": {
+      "corr_hp_prompts": 0.6717199683189392,
+      "corr_hp_scatter": 0.5772279500961304,
+      "corr_hp_trues": 0.4763430058956146,
+      "gain_hp_prompts": 0.15669308602809906,
+      "hp_power_ratio": 0.3187998831272125
+    }
+  },
+  "run_02313": {
+    "k1": {
+      "corr_hp_prompts": 0.8285163044929504,
+      "corr_hp_scatter": 0.46691086888313293,
+      "corr_hp_trues": 0.6945385932922363,
+      "gain_hp_prompts": 0.196699857711792,
+      "hp_power_ratio": 0.2969016432762146
+    },
+    "k3": {
+      "corr_hp_prompts": 0.8725137114524841,
+      "corr_hp_scatter": 0.48459839820861816,
+      "corr_hp_trues": 0.7348621487617493,
+      "gain_hp_prompts": 0.2097376585006714,
+      "hp_power_ratio": 0.3043791949748993
+    },
+    "k5": {
+      "corr_hp_prompts": 0.823849081993103,
+      "corr_hp_scatter": 0.46690434217453003,
+      "corr_hp_trues": 0.6893559098243713,
+      "gain_hp_prompts": 0.1985408365726471,
+      "hp_power_ratio": 0.30592218041419983
+    },
+    "k7": {
+      "corr_hp_prompts": 0.8261095881462097,
+      "corr_hp_scatter": 0.4937329888343811,
+      "corr_hp_trues": 0.6788792014122009,
+      "gain_hp_prompts": 0.16757191717624664,
+      "hp_power_ratio": 0.21673735976219177
+    },
+    "k9": {
+      "corr_hp_prompts": 0.8495677709579468,
+      "corr_hp_scatter": 0.49593204259872437,
+      "corr_hp_trues": 0.7038795351982117,
+      "gain_hp_prompts": 0.17593936622142792,
+      "hp_power_ratio": 0.22591058909893036
+    }
+  },
+  "run_00043": {
+    "k1": {
+      "corr_hp_prompts": 0.7731990218162537,
+      "corr_hp_scatter": 0.4193122982978821,
+      "corr_hp_trues": 0.6711875200271606,
+      "gain_hp_prompts": 0.3899645507335663,
+      "hp_power_ratio": 2.2370049953460693
+    },
+    "k3": {
+      "corr_hp_prompts": 0.5809273719787598,
+      "corr_hp_scatter": 0.4513438045978546,
+      "corr_hp_trues": 0.4554555416107178,
+      "gain_hp_prompts": 0.19947662949562073,
+      "hp_power_ratio": 1.0369065999984741
+    },
+    "k5": {
+      "corr_hp_prompts": 0.7275019884109497,
+      "corr_hp_scatter": 0.4216535687446594,
+      "corr_hp_trues": 0.6218031644821167,
+      "gain_hp_prompts": 0.357265442609787,
+      "hp_power_ratio": 2.1208643913269043
+    },
+    "k7": {
+      "corr_hp_prompts": 0.638939380645752,
+      "corr_hp_scatter": 0.4170757532119751,
+      "corr_hp_trues": 0.5293598175048828,
+      "gain_hp_prompts": 0.28977102041244507,
+      "hp_power_ratio": 1.8087971210479736
+    },
+    "k9": {
+      "corr_hp_prompts": 0.6099162101745605,
+      "corr_hp_scatter": 0.42876771092414856,
+      "corr_hp_trues": 0.4943389296531677,
+      "gain_hp_prompts": 0.24782836437225342,
+      "hp_power_ratio": 1.4519810676574707
+    }
+  },
+  "run_01575": {
+    "k1": {
+      "corr_hp_prompts": 0.7883830666542053,
+      "corr_hp_scatter": 0.5205689668655396,
+      "corr_hp_trues": 0.6328293085098267,
+      "gain_hp_prompts": 0.1760619580745697,
+      "hp_power_ratio": 0.3105863928794861
+    },
+    "k3": {
+      "corr_hp_prompts": 0.7765449285507202,
+      "corr_hp_scatter": 0.5241671800613403,
+      "corr_hp_trues": 0.6183343529701233,
+      "gain_hp_prompts": 0.1738562434911728,
+      "hp_power_ratio": 0.31215718388557434
+    },
+    "k5": {
+      "corr_hp_prompts": 0.7796710729598999,
+      "corr_hp_scatter": 0.5245583653450012,
+      "corr_hp_trues": 0.6215754151344299,
+      "gain_hp_prompts": 0.1755663901567459,
+      "hp_power_ratio": 0.315780907869339
+    },
+    "k7": {
+      "corr_hp_prompts": 0.7189493179321289,
+      "corr_hp_scatter": 0.5245395302772522,
+      "corr_hp_trues": 0.5553061366081238,
+      "gain_hp_prompts": 0.14000116288661957,
+      "hp_power_ratio": 0.2361525446176529
+    },
+    "k9": {
+      "corr_hp_prompts": 0.7497982382774353,
+      "corr_hp_scatter": 0.5257340669631958,
+      "corr_hp_trues": 0.5884550213813782,
+      "gain_hp_prompts": 0.1583404839038849,
+      "hp_power_ratio": 0.2777288556098938
+    }
+  }
+}

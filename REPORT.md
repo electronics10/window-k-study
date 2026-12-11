@@ -43,11 +43,24 @@ they had never seen.
    out a network that simply copies noise) raises every error by 1–3 points but keeps the
    same picture.
 
-**Take-home message.** The window size is a minor design choice for this network. A
-window of 7 to 9 planes is the most consistent choice, but the main room for improvement
-is in getting the overall scatter level right for each scan.
+**Why the networks go wrong (Section 7).** How much a scan scatters is set mostly by
+how thick the object is (correlation 0.91 over all 70 scans), and that is visible in the
+data. Yet the networks follow only 20–40 % of the real differences between scans and
+otherwise guess close to the training average. Three features of the training setup
+explain this: the level is learned from only 50 different objects, each input is divided
+by its own brightness, and every training batch comes from a single scan. The error sits
+inside the object, so matching the measured edges afterwards, as SSS does, cannot repair
+it. Separately, the networks copy part of the input's random noise into their output.
+That is the mathematically best answer to the question the training asked, and training
+against independent noise would remove it.
 
-Main figures: Figure 2 (error vs k), Figure 4 (the level problem), Figure 9 (images).
+**Take-home message.** The window size is a minor design choice for this network. A
+window of 7 to 9 planes is the most consistent choice. The real room for improvement is
+in the training setup: what the network is asked to predict, what it can see, and how
+many different objects it learns from (Section 10 lists concrete fixes).
+
+Main figures: Figure 2 (error vs k), Figure 4 (the level problem), Figure 9 (images),
+Figure F and Figures 12–16 (why it happens).
 
 ---
 
@@ -391,13 +404,13 @@ the network follows the truth; the fitted slopes are only 0.2–0.4 for every k.
 
 The weakest scans are the worst: run_00043 (31 million counts; the median test scan has
 about 790 million) gets 1.7 to 2.7 times too much scatter, and run_00138
-(97 million) 1.2 to 1.5 times. A likely contributor is the brightness normalisation
-(Appendix A.3): in planes with almost no counts a fixed floor replaces the real
-brightness, and in run_00043 that happens for about a third of all planes. This was not
-tested further.
+(97 million) 1.2 to 1.5 times. The brightness floor of the normalisation (Appendix A.3)
+is not the main cause: the planes it affects hold at most 7 % of the scatter, even in
+run_00043. Section 7 looks for the real causes.
 
 This pattern is the same for all five k. **The window size does not fix the level
-problem, and the level problem is larger than the differences between k.**
+problem, and the level problem is larger than the differences between k.** Section 7
+explains where it comes from.
 
 ### 6.4 What the predictions look like
 
@@ -411,10 +424,10 @@ All five networks find the broad scatter pattern. Three faults are visible:
 
 - **The predictions are grainy.** The true expected scatter is smooth, but the predictions
   carry pixel-level noise from the input. The network passes some of the input's random
-  noise through to its output.
+  noise through to its output (Section 7.4 explains why).
 - **They echo the object.** The dark curved band on the right of each prediction follows
   the outline of the object in the input. The true scatter has no such band. The network
-  partly confuses the strong true signal with scatter.
+  partly confuses the strong true signal with scatter (Section 7.3).
 - **A bright stripe in the last column** (the thin line at the right edge). This is a
   programming bug, not a learned effect (Figure 6 and Appendix A.2).
 
@@ -489,7 +502,7 @@ though it is only 6 % too bright without any correction. **For that scan, no cor
 would have been better than the network correction.**
 
 *These image numbers come from the prototype's reconstruction code, which leaves out some
-physics (Section 8.2). They are good for ranking the methods against each other, but not
+physics (Section 9.2). They are good for ranking the methods against each other, but not
 as exact values.*
 
 ### 6.7 Side check: the standard physics method (SSS)
@@ -561,7 +574,189 @@ k = 9 < 7 < 5 < 1 < 3.
 
 ---
 
-## 7. Discussion
+## 7. What is going wrong, and why
+
+Section 6 found three faults that matter more than the choice of k:
+
+1. the predicted **amount** of scatter is pulled towards a typical value (Figure 4);
+2. the predictions are **grainy** (Figure 5);
+3. the errors carry straight into the **image** (Figures 9 and 10).
+
+This section looks inside the networks to find out where each fault comes from. Every
+fault below is the same for all five k, so none of them is caused by the window. The
+diagnostic methods are in Appendix A.7.
+
+Figure F summarises the answer before the evidence: how the prototype trains its network,
+and the four places where the faults enter.
+
+![Training and faults](results/figF_training_and_faults.png)
+
+*Figure F. How the prototype trains (grey boxes, left to right; the orange path is the
+"answer" it learns from), and where the faults enter (red notes). Sections 7.1–7.4 show
+the evidence for each.*
+
+### 7.1 What decides how much scatter a scan has
+
+A photon has to travel through material before it can bounce. The thicker the object,
+the more material the photons cross, and the more of them scatter. So the scatter
+fraction should be set mainly by **how thick the object is**.
+
+Figure 12 checks this on all 70 scans. The horizontal axis is the mass of the
+object per centimetre of its length, which is a simple measure of how thick it is. The
+scatter fraction follows it closely: the **correlation is 0.91** (1 would be a perfect
+line). For comparison, the total mass alone gives 0.79, and the number of counts only
+0.43. A bright scan does not scatter more; a thick one does.
+
+![Scatter fraction and object thickness](results/fig12_scatter_fraction_physics.png)
+
+*Figure 12. Scatter fraction against object thickness, for all 70 scans (grey: training
+and validation; black circles: the true value for the 10 test scans; pink: what the k = 7
+network predicts for them, with an arrow from truth to prediction).*
+
+So the information is there: the thickness of the object can be read from the data,
+because the band of true counts in the sinogram is as wide as the object (Figure B). A
+network could in principle learn "thick object, more scatter".
+
+### 7.2 The networks guess close to the average
+
+The pink arrows in Figure 12 all point towards the dotted line, the **average scatter
+fraction of the training scans (17.2 %)**. Test scans below it get too much scatter, scans
+above it get too little. The slopes in Figure 4 show how much of the real difference
+between scans the networks follow: **only 20–40 %**.
+
+This is what a network trained with the mean squared error does when it is unsure.
+Section 4.1 noted that the squared error is smallest for the *average* answer. When the
+network cannot tell how much scatter a scan has, the safest guess, in the squared-error
+sense, is the amount a typical training scan has. Like guessing someone's weight from a
+blurry photo: when in doubt, guess close to average.
+
+Why is the network unsure, when the thickness is visible in the data? Three likely
+reasons, all built into the prototype's design:
+
+- **Only 50 examples of the level.** The networks trained on 142,500 planes, which sounds
+  like a lot. But the scatter fraction is a property of the whole object, and there were
+  only 50 different objects. For learning the level, the network had 50 examples, not
+  142,500. Learning a rule from 50 examples is hard, so the network hedges.
+- **The normalisation hides the brightness.** Each input window is divided by its own
+  average brightness (Appendix A.3). This makes training stable, but it also means the
+  network never sees how bright the scan is, only its pattern. It has to work out the
+  scatter fraction from the pattern alone.
+- **Each training batch comes from one scan.** The network uses *batch normalisation*,
+  which, during training, subtracts the average of every internal feature over the 16
+  planes of a batch. In this prototype all 16 planes come from the same scan. Anything
+  the same for the whole scan, such as "this object is thick", is therefore partly
+  wiped out during training. This is a hypothesis: testing it needs a retraining with
+  mixed batches (Section 10).
+
+### 7.3 Where the extra scatter goes
+
+Is the wrong amount spread everywhere, or in one place? Figure 13 splits each sinogram
+into two parts: the bins whose lines **miss the object** (the "tails", where every count
+is scatter) and the bins whose lines **pass through it**.
+
+![Where the error is](results/fig13_where_the_error_is.png)
+
+*Figure 13. Left and middle: predicted divided by true scatter, outside and inside the
+object, for each test scan (sorted by scatter fraction, given under each scan name).
+Right: the total before and after rescaling each prediction to match the measured tails.*
+
+Two things stand out. **Inside the object, the error follows the scan's scatter
+fraction almost perfectly**: too much for low-scatter scans, too little for high-scatter
+ones (correlation between the inside ratio and the scatter fraction: −0.92 to −0.97,
+depending on k, leaving out the weakest scan). **Outside the object the networks are also
+off, by up to 40 %, but in no pattern**: that error has nothing to do with the scatter
+fraction (correlations between −0.3 and +0.3). The regression towards the average happens
+entirely inside the object, where the network has to separate scatter from the true
+counts. Figure 14 shows what that looks like in one plane: for a scan with little
+scatter the prediction is too high (red) across the object; for scans with a lot it is
+too low (blue).
+
+![Prediction minus truth](results/fig14_prediction_follows_trues.png)
+
+*Figure 14. Prediction minus truth for the same plane in three test scans, and the
+inside-object ratio for all 10 scans. The error sits inside the object and changes sign
+at about the training average.*
+
+This also explains why the **"level fix" did not work**. SSS gets its level right by
+matching its estimate to the measured counts in the tails, and the same rescaling was
+tried on the networks (Figure 13, right). The rescaling factors came out between 0.94 and
+1.13 (median 1.02), the totals barely moved, and on average the level error got slightly
+*worse* (for k = 7, from 21 % to 23 %; for k = 9, from 25 % to 30 %). The image bias did
+not improve either. The reason is the observation above: the error in the tails says
+nothing about the error inside. SSS can use the tails because its shape inside the
+object comes from physics, so the tails and the inside are tied together. For the
+networks, the inside is exactly what is wrong. In this small scanner the tails also hold
+only 1–2 % of all scatter, so any fit to them is weak.
+
+### 7.4 Why the predictions are grainy: the network copies the noise
+
+Figure 15 removes the smooth part of each image and keeps only the fine, pixel-to-pixel
+texture, which in counted data is almost all random noise.
+
+![Noise leak](results/fig15_noise_leak.png)
+
+*Figure 15. Left three panels: fine texture of the input, of the k = 7 prediction, and of
+the true scatter, in a small patch. Right: how strongly the prediction's fine texture
+matches each of them.*
+
+The prediction's fine texture is a **faint copy of the input's noise**: the correlation
+is 0.75–0.79 for every k. A perfect estimate of the expected scatter would have no fine
+texture at all. Its strength is about 0.17–0.20 of the input's, which is close to the
+scatter fraction.
+
+This is not a bug in the network; it is the honest answer to the question it was asked.
+In training, the "answer" (the simulated scatter counts) is part of the input (the
+measured counts). Suppose a bin measured 10 counts, and about 20 % of counts are scatter.
+How many of *these* 10 counts were scatter? The best guess is 20 % of 10 = 2. If the bin
+had measured 14 counts by chance, the best guess would be 2.8. So the best answer to
+"how much of this measurement is scatter" follows the random ups and downs of the
+measurement. The network learned exactly that (Appendix A.7 has the maths).
+
+What we actually want is the *expected* scatter, without the noise. The fix is to train
+against an **independent** copy of the scatter (Section 6.5 and `split: True`), where
+copying the input's noise cannot help. Section 6.5 showed that the copying costs 1–3
+points of shape error. A wider window does not reduce it (Figure 15, right): with more
+planes the network could average the noise away, but the training target rewards keeping
+it.
+
+### 7.5 From the sinogram to the image
+
+Figure 16 (left) puts every network on every test scan on one plot: the error in the
+predicted total scatter (horizontal) against the bias of the resulting image (vertical).
+
+![Level error to image bias](results/fig16_level_to_image.png)
+
+*Figure 16. Left: image bias against the error in total scatter, for every network on
+every test scan, with SSS for comparison. Right: one line through the slice of Figure 9.*
+
+They fall on one straight line (correlation −0.95). Every **1 % too much scatter makes
+the image about 0.14 % too dark**. A simple estimate explains the size: scatter is
+about 17 % of the counts, so subtracting 1 % more scatter removes about 0.2 % of the
+counts that are left to form the image, and the image loses roughly that much
+(Appendix A.7). SSS sits near the centre of the plot, where
+both errors are small.
+
+So the image error is almost entirely the level error of Section 7.2. Fixing the level
+would fix most of the image bias. Improving the shape (the thing that a wider window
+helps with) moves the image much less.
+
+The right panel shows what this looks like in one image. Without correction the whole
+object is lifted. The network with k = 7 is closer, but still a little too high here,
+because this scan has more scatter than average and the network predicted too little.
+
+### 7.6 The weakest scan
+
+One test scan, run_00043, is an outlier in every figure: the networks give it 1.7 to 2.7
+times too much scatter, and its image comes out 12–20 % too dark. It is the weakest scan
+(0.8 MBq, 31 million counts against a median of about 790 million), and a small object.
+The brightness floor in the normalisation affects planes holding only 7 % of its scatter,
+so that is not the main reason. Only 5 of the 50 training scans had fewer than 100 million
+counts, so the networks saw few examples like it. This study did not find a firm cause;
+the lesson is to test weak scans separately and to train on more of them.
+
+---
+
+## 8. Discussion
 
 **Does a wider window help?** Slightly. Going from 1 plane to 7 or 9 lowers the shape
 error by about 2 points out of 20, consistently across scans, scoring methods and
@@ -580,13 +775,18 @@ place, which helps against noise, but the remaining errors are mostly not noise.
 errors in the level (Section 6.3) and in telling scatter apart from the object's true
 signal (Figure 5). Neither is a problem that more neighbouring planes can solve.
 
-**What matters more than k?** The overall level. Each network predicts a typical scatter
-fraction instead of the scan's own, and this error is larger than any difference between
-k. It moves straight into the image as a bias of several percent. Two likely causes are
-the per-window normalisation, which removes absolute brightness, and the training loss,
-which treats every plane separately and never checks the scan's total. A simple fix, as
-SSS does, would be to rescale each predicted scan so that it matches the measured counts
-outside the object.
+**What matters more than k?** The overall level. Each network predicts close to the
+training average scatter fraction instead of the scan's own (Section 7.2), and this
+error is larger than any difference between k. It moves straight into the image, at
+about 0.14 % image bias per 1 % scatter error (Section 7.5). The error sits inside the
+object, so it cannot be repaired afterwards by matching the tails, as SSS does
+(Section 7.3). It has to be fixed in how the network is built and trained (Section 10).
+
+**What the window question taught us.** The window is a knob for the *shape* of the
+estimate, and the shape is already the better half of the job. The faults that matter,
+the level and the copied noise, come from the training setup: what the network is asked
+to predict, what it is allowed to see, and how many different objects it learns from.
+Those are the places to look next.
 
 **What to recommend for the prototype.** Use k = 7 or 9. They are the most consistent
 choice, and they cost little extra: the network has the same size, and training took
@@ -595,11 +795,9 @@ the window.
 
 ---
 
----
+## 9. Limitations
 
-## 8. Limitations
-
-### 8.1 The simulation is an idealised scanner
+### 9.1 The simulation is an idealised scanner
 
 All training and test data come from MCGPU-PET, which simulates an idealised scanner:
 
@@ -623,7 +821,7 @@ A network trained this way is untested on real data or on other scanner settings
 of these points are the same for every k, so **they limit how far the result carries to a
 real scanner, but they do not bias the comparison between k values**.
 
-### 8.2 Limits of this study
+### 9.2 Limits of this study
 
 - **Ten test scans, few trainings per k.** Differences of 1–2 points between k are at the
   edge of what 10 scans can resolve. Only k = 1 and k = 5 were trained a second time
@@ -645,7 +843,7 @@ real scanner, but they do not bias the comparison between k values**.
   so the comparison between them is fair, but the absolute bias values are not exact.
 - **The SSS check is small.** 3 scans, the prototype's own SSS implementation (single
   scatter only), and a scale fitted outside the object. The networks are trained on total
-  scatter (Section 8.1), so SSS is being judged against a target that includes multiple
+  scatter (Section 9.1), so SSS is being judged against a target that includes multiple
   scatter it does not model.
 - **Bugs and shortcuts found in the prototype and left in place**, because fixing them
   would have meant retraining:
@@ -655,21 +853,72 @@ real scanner, but they do not bias the comparison between k values**.
 
 ---
 
-## 9. Possible next steps
+## 10. Lessons for the next version
 
-1. **Fix the level.** Rescale each predicted scan to match the measured counts outside the
-   object (as SSS does), or add a loss term on the plane or scan totals. Section 6.3
-   suggests that this would gain more than any choice of k.
-2. **Train with independent halves** (`split: True`), so that the network cannot learn to
-   copy noise, and check whether the grainy texture in Figure 5 goes away.
-3. **Fix the last-column bug** (one line, Appendix A.2), and retrain.
-4. **More seeds and more test scans** if the window question needs a firmer answer. With
-   the present spread, telling apart differences of 1 point would need several times more
-   test scans.
-5. **A full 3D network**, or one with a much longer schedule, would answer whether the
-   2.5D design is the limit.
-6. **Test on more realistic data**: larger phantoms, lower counts, and eventually a real
-   scanner (Section 8.1).
+This study ran on a prototype that is being replaced. Most of what it found is about the
+prototype's training setup, not about the window, and it applies to any network that
+estimates scatter this way. The lessons are grouped by how much they matter here.
+
+### 10.1 The three changes most likely to help
+
+| What went wrong | Where it comes from | What to do instead |
+|---|---|---|
+| The amount of scatter is pulled towards the training average (Sections 6.3, 7.2) | The level is a property of the whole scan, and the network learns it from only 50 scans. The normalisation hides the scan's brightness, and single-scan batches with batch normalisation may wipe out scan-wide cues. | Give the network what decides the level: an extra input channel with the **attenuation sinogram** (how much material each line crosses), or a scan-level estimate of the scatter fraction. Mix scans within each batch, or use a normalisation layer that does not depend on the batch. Train on **many more, more varied scans**: for the level, the number of scans counts, not the number of planes. |
+| The predictions copy the input's noise (Sections 6.5, 7.4) | The training target is the same noisy scatter that is inside the input (`split: False`), so copying a share of the noise is the best answer to the question asked. | Train against an **independent half** of the counts (`split: True`, the Noise2Noise idea). It costs half the counts per example, but the network then learns the expected scatter. |
+| Errors inside the object cannot be repaired afterwards (Section 7.3) | The networks' error in the tails is unrelated to their error inside the object, so tail matching does nothing. | Anchor the estimate with physics: give the network an SSS estimate as an input, or let it predict only a **correction to SSS** (multiple scatter, shape details). SSS got the level within 10 % on every scan here. |
+
+### 10.2 Bugs and pitfalls to avoid
+
+- **Pad after the activation, not before.** The output was padded with zeros *before*
+  softplus, which put a constant false value in the last radial bin (1.6–2.0 % of all
+  predicted scatter; Appendix A.2). A one-line unit test ("an all-zero input gives zero at
+  the edges") would have caught it.
+- **Use one normalisation function for training and prediction.** The prototype's
+  prediction code used a different brightness floor than training (fixed in this study,
+  Appendix A.3).
+- **Seed everything.** The prototype did not seed the model's starting weights, so runs
+  could not be repeated exactly.
+- **Watch the brightness floor on weak scans.** It replaced the real brightness in up to
+  65 % of the planes of a weak scan. Those planes hold little scatter here, but a floor
+  that depends on the scan, not a fixed number, would be safer.
+- **Reconstruction physics.** The prototype's projector leaves out the étendue (solid
+  angle) factor, the projection library has a 45° transpose error, and attenuation is
+  approximated for merged planes (Section 9.2). The new codebase already documents
+  these.
+
+### 10.3 Training
+
+- **Use a learning-rate schedule and train longer.** With a constant rate, the validation
+  error jumped by up to a factor of 2 between epochs (Figure 1), and k = 3's good score
+  depended on which epoch was kept (Section 6.8).
+- **Validate with a physical score, not the training loss.** The loss is measured in
+  normalised units that change with the setup, so it cannot compare k values or other
+  design choices. Use, for example, the aggregated shape error and the total-scatter
+  ratio on the validation scans.
+
+### 10.4 Evaluation
+
+The scoring used here is worth keeping:
+
+- never score bin by bin (most bins hold 0 or 1 count); add up blocks first and report
+  the noise floor next to every error;
+- score the **level separately from the shape** (the total ratio per scan, and a plot like
+  Figure 12), because a shape score that rescales first hides the largest error;
+- compare designs **scan by scan** (paired), and train each design at least twice;
+- check against an **independent half** of the counts, to expose noise copying;
+- judge **images without rescaling**, and look at weak scans separately.
+
+### 10.5 Open questions worth a quick test
+
+1. Does mixing scans in each batch (or replacing batch normalisation) by itself reduce the
+   level problem? This is one retraining, and it would confirm or rule out the third
+   reason in Section 7.2.
+2. How much does `split: True` remove the grainy texture, and what does it cost in shape
+   error?
+3. Does an attenuation-sinogram input channel let the network follow the scatter fraction
+   (slope close to 1 in Figure 12)?
+4. Is a full 3D network or a longer training any better, once the above are fixed?
+5. How does the result carry over to larger phantoms and to a real scanner (Section 9.1)?
 
 ---
 
@@ -834,3 +1083,63 @@ trained twice) counts as no measurable difference.
   faster. The values are identical.
 - The trial1 split and settings were reused (MSE, `split: False`, base 32, learning rate
   10⁻³, batch 16).
+
+### A.7 Diagnostics (Section 7)
+
+**Object thickness.** For each of the 70 scans, the object mass is Σ ρ·V over non-air
+voxels of the phantom, and its length is the number of 1 mm slices containing any
+non-air voxel. "Mass per cm" is their ratio. The scatter fraction is S/(S+T) from the
+simulator's scatter and trues sinograms.
+
+**Tails.** A merged bin is a tail bin when the attenuation line integral along its line of
+response (the prototype's projector applied to the 511 keV μ map, summed over the two
+mirror planes) is below 10⁻³. These are the same bins that SSS uses for its scale fit.
+Inside/outside ratios are Σ_bins prediction / Σ_bins truth over each set, with the
+last radial bin (padding bug) set to zero.
+
+**Level fix.** For each network and test scan, c = Σ_tail P·Y / Σ_tail P², where P is the
+prediction and Y the measured prompts, over tail bins without the last radial bin.
+c·P is then scored and reconstructed exactly like P.
+
+**Noise copying.** For the 55 direct planes (d = 0) away from the scanner ends, each
+image x is split into a smooth part (Gaussian blur, σ = 2 bins in angle and radius) and a
+fine part h(x) = x − blur(x). The figures report the correlation of h(prediction) with
+h(prompts), h(true scatter) and h(trues), and the gain
+g = Σ h(pred)·h(prompts) / Σ h(prompts)².
+
+**Why the best answer copies noise.** Let a bin's prompts be P = T + S, with T and S
+independent Poisson counts of means t and s. Given the measured total P = n, the scatter
+part follows a binomial distribution: S | P = n ~ Binomial(n, s/(s+t)). So
+
+> E[S | P] = P · s / (s + t)
+
+The minimum-MSE answer to "how much of this measurement is scatter" is the local scatter
+fraction times the *measured* counts, noise included, which gives a fine-texture gain
+equal to the local scatter fraction. The measured gains (0.17–0.20 on average) match the scan
+scatter fractions (11–25 %). With an independent target S_B (thinning with p = ½), S_B is
+independent of the input P_A = T_A + S_A, so E[S_B | P_A] = E[s | P_A] / 2: the expected
+scatter, with no copied noise.
+
+**Why the level shrinks towards the average.** The MSE-optimal output is the conditional
+mean E[Y | X]. Suppose the input carries only a noisy cue z = f + e about a scan's scatter
+fraction f (variance σ_f² across scans, cue noise σ_e²). Then E[f | z] = f̄ + β (z − f̄),
+with β = σ_f² / (σ_f² + σ_e²) < 1. The predicted fraction moves only a share β of the true
+difference from the training mean f̄. The measured slopes (0.2–0.4) say the networks act as
+if the cue were 1.5 to 4 times noisier than the real spread of scatter fractions. With
+only 50 training scans, the mapping from cue to level is itself poorly determined.
+
+**Batch normalisation with single-scan batches.** In training mode, BatchNorm normalises
+every channel by its mean and variance over the batch and the image (16 × H × W values).
+When all 16 planes come from one scan, a feature that is constant over the scan (for
+example, a feature that grows with object thickness) has its scan-wide offset subtracted
+and its scale divided out, so during training it carries no information about which scan
+it is. At test time BatchNorm uses running averages over many scans instead, which the
+network was not trained against. Mixing scans in a batch, or using GroupNorm, would avoid
+this. This mechanism was not tested here.
+
+**From sinogram level to image bias.** For a first-order estimate, the reconstructed
+activity scales with the counts left after subtracting the scatter estimate,
+Σ(P − Ŝ). If Ŝ = (1 + δ)·S, the change is −δ·S / (P − S) = −δ · SF / (1 − SF), about
+−0.2·δ for SF ≈ 17 %. The fitted slope over all networks and test scans is −0.14
+(correlation −0.95). It is a little smaller than this estimate, because part of the
+change falls outside the object mask and MLEM's response is not exactly linear.
