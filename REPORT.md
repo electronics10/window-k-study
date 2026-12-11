@@ -16,14 +16,18 @@ time. Does it do better when it also sees neighbouring planes? Five otherwise id
 networks were trained, seeing k = 1, 3, 5, 7 or 9 planes, and tested on 10 simulated scans
 they had never seen.
 
-**Answer: a little, but not clearly.**
+**Answer: yes, but only a little.**
 
 1. **Every network beats a simple no-network estimate.** The error in the *shape* of the
    scatter drops from 29 % (baseline) to 19–21 % (networks).
-2. **More neighbours help slightly.** k = 3, 7 and 9 are about 2 percentage points better
-   than k = 1 (about 19 % against 21 %), and they win on 7 to 9 of the 10 scans. k = 5 is
-   no better than k = 1. The differences between scans (± 10 points) are about five times
-   larger than any difference between k, so **no single k is a clear winner**.
+2. **More neighbours help slightly.** k = 7 and 9 are about 2 percentage points better
+   than k = 1 (about 19 % against 21 %), and they stay ahead in every check: scoring
+   against independent noise, taking the last instead of the best epoch, and comparing
+   with a second training of k = 1. Training the same network twice changed its score by
+   only about 0.5 points, so a 2-point gain is not luck of training. k = 3 is just as good
+   at its best epoch but loses its lead at the last one. k = 5 is no better than k = 1,
+   in both of its two trainings, for a reason this study did not find. Scans differ far
+   more from each other (± 10 points) than the k values do.
 3. **The bigger problem is the *amount* of scatter, not its shape.** Every network
    predicts roughly the same scatter fraction, 13–24 %, whatever the scan really has
    (11–25 %). Scans with little scatter get too much, scans with a lot get too little,
@@ -40,8 +44,8 @@ they had never seen.
    same picture.
 
 **Take-home message.** The window size is a minor design choice for this network. A
-window of 3 or more is a safe default, but the main room for improvement is in
-getting the overall scatter level right for each scan.
+window of 7 to 9 planes is the most consistent choice, but the main room for improvement
+is in getting the overall scatter level right for each scan.
 
 Main figures: Figure 2 (error vs k), Figure 4 (the level problem), Figure 9 (images).
 
@@ -340,9 +344,8 @@ weakest) is off the scale; it is discussed in Section 6.3.*
 but small gain. A typical paired difference is about 2 points ± 3 points (SD), so with
 10 scans the gain for k = 3 is about 2.6 standard errors from zero, for k = 9 about 2.1,
 and for k = 7 about 1.6 (though k = 7 wins on 9 of the 10 scans). The odd one is k = 5, which is barely better than k = 1. Nothing in the method
-treats k = 5 differently, so this is most likely luck of training (random starting weights
-and sample order). A second training of k = 1 and k = 5 with a different random seed
-checks this; see Section 6.8.
+treats k = 5 differently. A second training of k = 1 and k = 5 with a different random
+seed (Section 6.8) shows that this is not luck of training.
 
 **What the table does not show is a trend.** If more context helped steadily, the error
 would fall from k = 1 to k = 9. Instead, k = 3, 7 and 9 are tied within noise. The useful
@@ -519,17 +522,52 @@ SSS's bias is smaller (between −0.8 % and −2.3 %). Two things favour SSS her
 With only 3 scans this is an indication, not a measurement. It does not include the
 weakest scans, where the networks do worst.
 
-### 6.8 Second training seed
+### 6.8 How solid is the ranking?
 
-<!-- SEED -->
+Training a network involves chance: random starting weights and a random order of
+training examples. To measure how much that alone moves the score, k = 1 and k = 5 were
+trained a second time with a different random seed (all other settings
+unchanged). The same table also shows the other checks.
+
+| Shape error, change vs k = 1 (scans where better) | k = 3 | k = 5 | k = 7 | k = 9 |
+|---|---|---|---|---|
+| Main result (best epoch, same noise) | −2.3 (7/10) | −0.4 (5/10) | −1.7 (9/10) | −2.0 (8/10) |
+| Independent noise (Section 6.5) | −2.0 (7/10) | −0.8 (6/10) | −2.4 (9/10) | −3.2 (7/10) |
+| Last epoch (15) instead of best epoch | +0.6 (4/10) | −0.2 (8/10) | −1.8 (6/10) | −2.5 (10/10) |
+| Against the average of both k = 1 trainings | −2.1 (7/10) | −0.5 (4/10)* | −1.5 (8/10) | −1.8 (8/10) |
+
+\* k = 5 here also uses the average of its two trainings.
+
+**Training luck is small.** The second training of k = 1 scored 20.4 % against 20.8 % for
+the first; for k = 5, 19.9 % against 20.4 %. On single scans the two trainings usually
+agree within 1 point. So the gain of about 2 points for k = 7 and 9 is several times
+larger than training luck, and it survives every check. The level problem of Section 6.3
+also repeats almost exactly: the second k = 1 network gets each scan's total wrong by
+nearly the same factor as the first (for example 2.78 against 2.68 on the weakest scan).
+It is a property of the method, not of one training.
+
+**k = 3 is less solid.** It is best in the main result but falls behind k = 1 when the
+last epoch is used instead of the best one. Its good score depends partly on which epoch
+was kept.
+
+**k = 5 really is no better than k = 1**, with both trainings. Nothing in the method
+explains this. It may be chance in a more subtle way (both k = 5 trainings share the
+same training scans and settings), or something specific to this window size that this
+study did not find.
+
+**The last epoch is worse for every k** (by 1–4 points), which confirms that 15 epochs
+with a constant learning rate do not settle (Figure 1). The ordering at the last epoch is
+k = 9 < 7 < 5 < 1 < 3.
 
 ---
 
 ## 7. Discussion
 
-**Does a wider window help?** Slightly. Going from 1 plane to 3 or more lowers the shape
-error by about 2 points out of 20, consistently across scans and with both scoring
-methods. Beyond 3 planes, nothing more can be measured with 10 test scans. Scatter
+**Does a wider window help?** Slightly. Going from 1 plane to 7 or 9 lowers the shape
+error by about 2 points out of 20, consistently across scans, scoring methods and
+trainings. k = 3 can do as well but less reliably, and k = 5 does not. With 10 test
+scans, no difference between 7 and 9 can be measured, and there is no sign that the gain
+keeps growing with k. Scatter
 changes slowly along the scanner, so the nearest neighbours carry most of the useful
 extra information, and more distant planes add little. In very oblique planes, a large
 window is mostly filled with copies, which explains why large k does a little worse
@@ -550,9 +588,10 @@ which treats every plane separately and never checks the scan's total. A simple 
 SSS does, would be to rescale each predicted scan so that it matches the measured counts
 outside the object.
 
-**What to recommend for the prototype.** Use k = 3: it is as good as the larger windows,
-cheaper to train, and the least affected by padding. Put the effort into the level
-problem rather than into the window.
+**What to recommend for the prototype.** Use k = 7 or 9. They are the most consistent
+choice, and they cost little extra: the network has the same size, and training took
+about 3 hours instead of 2. Put the real effort into the level problem rather than into
+the window.
 
 ---
 
@@ -586,7 +625,7 @@ real scanner, but they do not bias the comparison between k values**.
 
 ### 8.2 Limits of this study
 
-- **Ten test scans, one training per k.** Differences of 1–2 points between k are at the
+- **Ten test scans, few trainings per k.** Differences of 1–2 points between k are at the
   edge of what 10 scans can resolve. Only k = 1 and k = 5 were trained a second time
   (Section 6.8); for k = 3, 7 and 9 the training-to-training spread is assumed to be
   similar.
