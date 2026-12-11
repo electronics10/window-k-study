@@ -38,7 +38,9 @@ they had never seen.
    image falls from 17 % to 6–8 %. k = 7 gives the best image numbers (bias −1.1 %,
    RMS 6.3 %), but again within the scan-to-scan spread.
 5. **Side check against the standard physics method (single scatter simulation, SSS), on
-   3 scans:** SSS matched or beat every network on every measure.
+   all 10 test scans:** SSS beat every network on every measure, on 8 or 9 of the 10
+   scans. Its shape error was 12 % (networks 19–21 %) and its image RMS difference 3.6 %
+   (networks 6.3–8.1 %). Its main advantage is that it gets the *amount* of scatter right.
 6. **The ranking is not an artefact of noise.** Scoring against independent noise (to rule
    out a network that simply copies noise) raises every error by 1–3 points but keeps the
    same picture.
@@ -487,7 +489,7 @@ mean ± SD; dots: individual scans).*
 |---|---|---|---|---|---|---|
 | Bias, mean ± SD | +16.5 ± 7.4 % | −3.5 ± 7.4 % | −5.8 ± 3.9 % | −3.2 ± 7.1 % | **−1.1** ± 5.8 % | −4.0 ± 4.9 % |
 | Size of bias, mean | 16.5 % | 5.9 % | 6.0 % | 5.4 % | **4.2 %** | 5.0 % |
-| RMS difference, mean ± SD | 16.8 ± 7.8 % | 7.6 ± 2.9 % | 8.1 ± 1.8 % | 7.2 ± 2.7 % | **6.3** ± 2.1 % | 6.9 ± 2.1 % |
+| RMS difference, mean ± SD | 16.8 ± 7.8 % | 7.5 ± 2.9 % | 8.1 ± 1.8 % | 7.2 ± 2.7 % | **6.3** ± 2.1 % | 6.9 ± 2.1 % |
 
 Without scatter correction, every image is too bright, by 6 % to 29 % depending on how
 much scatter the scan has. On average, any network correction cuts the error by more
@@ -508,32 +510,54 @@ as exact values.*
 ### 6.7 Side check: the standard physics method (SSS)
 
 Single scatter simulation is what clinical scanners use (Section 3). The prototype
-contains a version of it. It is slow here (4 to 17 minutes per scan, depending on what
-else the machine was doing), so it was run on 3 test scans only: the first three in the
-fixed test list, not picked by hand.
+contains a version of it. It is slower than a network (about 3 minutes per scan, 17 for
+the first one while the machine was busy with other work), but it was run on all 10 test
+scans and scored exactly like the networks.
 
 ![SSS side check](results/fig11_sss_side_check.png)
 
-*Figure 11. The networks against SSS on 3 test scans. Bars: mean; dots: each scan.*
+*Figure 11. The networks against SSS on all 10 test scans. Bars: mean; dots: each scan.*
 
-| 3 scans | baseline / none | k = 1 | k = 3 | k = 5 | k = 7 | k = 9 | SSS |
+| 10 scans | baseline / none | k = 1 | k = 3 | k = 5 | k = 7 | k = 9 | SSS |
 |---|---|---|---|---|---|---|---|
-| Shape error | 26.3 % | 18.1 % | 14.5 % | 17.8 % | 15.8 % | 16.4 % | **13.7 %** |
-| Plane-total error | 15.5 % | 22.7 % | 24.9 % | 20.1 % | 20.0 % | 25.0 % | **13.5 %** |
-| Image bias | +18.2 % | +0.4 % | −3.8 % | +0.2 % | +1.5 % | −3.1 % | −1.4 % |
-| Image RMS difference | 19.2 % | 5.9 % | 7.0 % | 5.9 % | 5.8 % | 6.6 % | **3.7 %** |
+| Shape error | 28.9 % | 20.8 % | 18.6 % | 20.4 % | 19.1 % | 18.8 % | **12.2 %** |
+| Plane-total error | 22.3 % | 38.0 % | 35.0 % | 33.3 % | 26.2 % | 30.2 % | **11.7 %** |
+| Image bias, mean | +16.5 % | −3.5 % | −5.8 % | −3.2 % | −1.1 % | −4.0 % | −1.8 % |
+| Image bias, range over scans | +5.9 to +29.2 % | −20.4 to +6.2 % | −12.3 to +0.9 % | −19.9 to +6.0 % | −14.1 to +6.8 % | −13.4 to +5.3 % | **−4.7 to −0.7 %** |
+| Image RMS difference | 16.8 % | 7.5 % | 8.1 % | 7.2 % | 6.3 % | 6.9 % | **3.6 %** |
+| Scans where SSS is better (shape / plane-total / image RMS) | | 9 / 9 / 8 | 8 / 8 / 10 | 9 / 8 / 8 | 8 / 8 / 9 | 8 / 8 / 8 | |
 
-SSS has the lowest error on every measure except the mean image bias. There, some networks
-average near zero only because a too-bright scan and a too-dark scan cancel; scan by scan,
-SSS's bias is smaller (between −0.8 % and −2.3 %). Two things favour SSS here:
+(The network columns are the same numbers as in Sections 6.1 and 6.6; only the SSS
+column is new.)
+
+SSS has the lowest error on every measure. The only number where a network looks as good
+is the *mean* image bias of k = 7, and that is because too-bright and too-dark scans cancel
+in the average. Scan by scan, SSS's bias is always small: between −0.7 % and −4.7 %, while
+every network has at least one scan off by 13 % or more.
+
+Why SSS does so well here:
 
 - **It gets the level right.** SSS fits its overall scale to the measured counts just
-  outside the object, where only scatter can be. Its total came within 4 % of the truth
-  on all three scans. That is exactly where the networks are weakest (Section 6.3).
-- **These are clean, full-count scans**, which suits SSS.
+  outside the object, where only scatter can be. Its total scatter came within 5 % of the
+  truth on 8 of the 10 scans, and within 10 % on all of them (range −5 % to +9 %). That is
+  exactly where the networks are weakest (Section 6.3).
+- **It has no trouble with the networks' hardest scan.** On run_00043, the low-scatter
+  scan where every network predicts 1.7 to 2.7 times too much scatter, SSS's shape error is
+  13 % (networks 44–51 %) and its image bias is −0.7 % (networks −13 % to −20 %). SSS
+  computes the scatter of *this* object; it does not fall back on a training average.
+- **These are clean, full-count simulated scans**, which suits SSS. It is also being
+  scored against total scatter while it only models single scatter (Section 9.2).
 
-With only 3 scans this is an indication, not a measurement. It does not include the
-weakest scans, where the networks do worst.
+Where SSS lost, it was mostly on one scan, run_02313. There its tail fit gave 9 % too
+much scatter, and its image was the darkest of its ten (−4.7 %). SSS's image bias is
+negative on every scan, so it consistently removes slightly too much; the reason was not
+investigated.
+
+The networks still have one practical advantage: speed. A network makes one pass through
+the sinogram, while SSS here needs minutes per scan (network run time was not measured
+separately in this study). But on accuracy, this prototype's
+networks are not yet better than the physics method they are meant to replace or assist.
+Section 10.1 suggests combining the two.
 
 ### 6.8 How solid is the ranking?
 
@@ -841,8 +865,9 @@ real scanner, but they do not bias the comparison between k values**.
   library it uses has a known transpose error at 45°, and the attenuation of merged
   mirror planes is approximated. All seven reconstructions of a scan share these errors,
   so the comparison between them is fair, but the absolute bias values are not exact.
-- **The SSS check is small.** 3 scans, the prototype's own SSS implementation (single
-  scatter only), and a scale fitted outside the object. The networks are trained on total
+- **The SSS check uses one implementation.** All 10 test scans, but only the prototype's
+  own SSS implementation (single scatter only, coarse sampling), with a scale fitted
+  outside the object. A clinical SSS would differ in details. The networks are trained on total
   scatter (Section 9.1), so SSS is being judged against a target that includes multiple
   scatter it does not model.
 - **Bugs and shortcuts found in the prototype and left in place**, because fixing them
@@ -1066,8 +1091,10 @@ that a scatter error causes.
 photon, Klein–Nishina cross-section) was run on an activity image from 10 MLEM iterations
 without scatter correction, with the attenuation map from the phantom, sampling every 8th
 detector, 15 ring samples and every 4th scatter point. Its overall scale was fitted to the
-measured prompts in the sinogram tails (bins whose lines miss the object). On the 3 scans
-this scale was within 4 % of the scale that would match the true scatter total exactly.
+measured prompts in the sinogram tails (bins whose lines miss the object). On the 10
+test scans the resulting total scatter was 0.953 to 1.094 times the true total (within
+5 % on 8 scans). Run time was 2.6 to 4.4 minutes per scan, and 16.7 minutes for the first
+scan, which ran while the GPU was shared with other jobs.
 The SSS estimate was scored exactly like a network (sinogram and image).
 
 **Statistics.** All k are scored on the same 10 test scans, so differences are reported

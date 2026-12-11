@@ -268,7 +268,8 @@ def fig_sss(M):
                       rotation=45, fontsize=8.5)
         ax.set_title(ttl, fontsize=9.5)
         ax.axhline(0, color="k", lw=0.8)
-    fig.suptitle(f"Side check on {len(sub)} test runs ({', '.join(sub)}): "
+    which = "all" if len(sub) == len(M["test_runs"]) else ", ".join(sub)
+    fig.suptitle(f"Side check on {len(sub)} test runs ({which}): "
                  "networks vs single-scatter simulation (SSS).  Bars: mean; dots: each run.", fontsize=10)
     fig.tight_layout()
     fig.savefig(RES / "fig11_sss_side_check.png")
